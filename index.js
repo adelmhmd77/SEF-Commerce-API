@@ -36,8 +36,8 @@ app.get('/', (req, res) => {
 });
 
 // ==================== MOUNT ROUTES HERE ====================
-// Example: app.use('/api/auth', require('./routes/auth.routes'));
-// ===========================================================
+
+app.use('/api/carts', require('./routes/cart.routes'));
 
 app.use(notFound);      // 404 handler
 app.use(errorHandler);  // must be last
