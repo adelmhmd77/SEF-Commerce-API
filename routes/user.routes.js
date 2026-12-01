@@ -1,15 +1,12 @@
-const express = require("express");
+const express = require('express');
 const router = express.Router();
+const cartController = require('../controllers/cart.controller');
+const { couponSchema } = require('../validation/cart.validation');
+const { protect } = require('../middleware/auth'); 
+const validate = require('../middleware/validate'); 
 
-const protectOwnerAccount = require("../middleware/protectOwnerAccount");
-// protect و restrictTo هيبقوا من ملف الـ auth بتاعكم
-// const { protect, restrictTo } = require("../middleware/auth");
-
-const { updateUser, deleteUser, updateUserRole } = require("../controllers/user.controller");
-
-// تعديل يوزر
-router.patch("/:id/role", protectOwnerAccount, updateUserRole);
-// مسح يوزر
-router.delete("/:id", protectOwnerAccount, deleteUser);
+router.post('/coupon', protect, validate(couponSchema), cartController.applyCoupon);
+router.delete('/coupon', protect, cartController.removeCoupon);
+router.delete('/clear', protect, cartController.clearCart);
 
 module.exports = router;
