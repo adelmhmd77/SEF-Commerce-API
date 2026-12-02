@@ -84,6 +84,13 @@ app.get('/', (req, res) => {
 <tr><td class="method POST">POST</td><td><code>http://localhost:5000/api/orders</code></td><td>Create order from cart (protected)</td></tr>
 <tr><td class="method POST">POST</td><td><code>http://localhost:5000/payments/create-intent</code></td><td>Create Stripe PaymentIntent (protected)</td></tr>
 <tr><td class="method POST">POST</td><td><code>http://localhost:5000/payments/webhook</code></td><td>Stripe webhook (no auth)</td></tr>
+<tr><td class="method GET">GET</td><td><code>http://localhost:5000/admin/orders</code></td><td>List orders with filters (admin)</td></tr>
+<tr><td class="method GET">GET</td><td><code>http://localhost:5000/admin/orders/:id</code></td><td>Get order details (admin)</td></tr>
+<tr><td class="method PATCH">PATCH</td><td><code>http://localhost:5000/admin/orders/:id/status</code></td><td>Update order status (admin)</td></tr>
+<tr><td class="method GET">GET</td><td><code>http://localhost:5000/admin/carts</code></td><td>List carts with items (admin)</td></tr>
+<tr><td class="method GET">GET</td><td><code>http://localhost:5000/admin/wishlists</code></td><td>List wishlists (admin)</td></tr>
+<tr><td class="method GET">GET</td><td><code>http://localhost:5000/admin/wishlists/stats</code></td><td>Top 10 wishlisted products (admin)</td></tr>
+<tr><td class="method GET">GET</td><td><code>http://localhost:5000/admin/dashboard</code></td><td>Admin dashboard stats (admin)</td></tr>
 </table>
 </body>
 </html>`);
@@ -94,6 +101,7 @@ app.use('/api/carts', require('./routes/cart.routes'));
 app.use('/api/wishlists', require('./routes/wishlist.routes'));
 app.use('/api/orders', require('./routes/order.routes'));
 app.use('/payments', require('./routes/payment.routes'));
+app.use('/admin', require('./routes/admin.routes'));
 app.use('/api/', require('./routes/auth.routes'));
 
 app.use(notFound);      // 404 handler
