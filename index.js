@@ -69,6 +69,11 @@ app.get('/', (req, res) => {
 <tr><td class="method PATCH">PATCH</td><td><code>http://localhost:5000/users/profile</code></td><td>Update own profile (protected)</td></tr>
 <tr><td class="method PATCH">PATCH</td><td><code>http://localhost:5000/users/:id/role</code></td><td>Update a user's role (owner account)</td></tr>
 <tr><td class="method DELETE">DELETE</td><td><code>http://localhost:5000/users/:id</code></td><td>Delete a user (owner account)</td></tr>
+<tr><td class="method GET">GET</td><td><code>http://localhost:5000/api/wishlists/my</code></td><td>Get logged-in user's wishlist</td></tr>
+<tr><td class="method POST">POST</td><td><code>http://localhost:5000/api/wishlists/add/:productId</code></td><td>Add product to wishlist</td></tr>
+<tr><td class="method DELETE">DELETE</td><td><code>http://localhost:5000/api/wishlists/remove/:productId</code></td><td>Remove product from wishlist</td></tr>
+<tr><td class="method DELETE">DELETE</td><td><code>http://localhost:5000/api/wishlists/clear</code></td><td>Clear entire wishlist</td></tr>
+<tr><td class="method POST">POST</td><td><code>http://localhost:5000/api/orders</code></td><td>Create order from cart (protected)</td></tr>
 </table>
 </body>
 </html>`);
@@ -77,6 +82,8 @@ app.get('/', (req, res) => {
 
 app.use('/api/auth', require('./routes/auth.routes'));
 app.use('/api/carts', require('./routes/cart.routes'));
+app.use('/api/wishlists', require('./routes/wishlist.routes'));
+app.use('/api/orders', require('./routes/order.routes'));
 app.use('/api/', require('./routes/auth.routes'));
 
 app.use(notFound);      // 404 handler
