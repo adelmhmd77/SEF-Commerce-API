@@ -33,6 +33,11 @@ app.use('/users', require('./routes/user.routes'));
 app.use('/auth', require('./routes/auth.routes'));
 app.use('/api/auth', require('./routes/auth.routes'));
 
+// Team page
+app.get('/team', (req, res) => {
+  res.sendFile('/run/media/adelmohammed/Programming/SEF-Commerce-API/team.html');
+});
+
 if (process.env.NODE_ENV === 'development') {
   app.use(morgan('dev'));
 }
@@ -119,4 +124,5 @@ const start = async () => {
 
 start();
 
-module.exports = app; // useful for Vercel / testing
+
+module.exports = app; // useful for Vercel / testing 

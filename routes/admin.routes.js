@@ -9,7 +9,8 @@ const {
   getWishlistStats,
   getAdminDashboard
 } = require('../controllers/admin.controller');
-const { protect, adminOnly } = require('../middleware/auth.middleware');
+const { protect } = require('../middleware/auth.middleware');
+const { adminOnly } = require('../middleware/role.middleware');
 
 router.use(protect, adminOnly);
 
