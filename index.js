@@ -75,6 +75,8 @@ app.get('/', (req, res) => {
 
 });
 
+app.use('/api/auth', require('./routes/auth.routes'));
+app.use('/api/carts', require('./routes/cart.routes'));
 app.use('/api/', require('./routes/auth.routes'));
 
 app.use(notFound);      // 404 handler
