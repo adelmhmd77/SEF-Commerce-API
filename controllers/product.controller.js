@@ -50,7 +50,7 @@ exports.searchProducts = async (req, res, next) => {
     // 1) Filter: only active products, then add each filter that was sent.
     const filter = { isActive: true };
 
-    if (q) filter.$text = { $search: q }; 
+    if (q) filter.$text = {$search: q }; 
     if (category) filter.category = category.trim().toLowerCase();
     if (subcategory) filter.subcategory = subcategory.trim().toLowerCase();
     if (brand) filter.brand = exactIgnoreCase(brand);
@@ -69,14 +69,12 @@ exports.searchProducts = async (req, res, next) => {
       if (maxPrice !== undefined) filter.price.$lte = maxPrice;
     }
 
-    // 2) Sort: an explicit ?sort= wins. With q and no sort, best text match first.
-    const sortSpec = sort
-      ? { ...SEARCH_SORT_OPTIONS[sort] }
-      : q
-        ? {}
-        : { ...SEARCH_SORT_OPTIONS.newest };
+    // 2) Sort: with q, best text match first; ?sort= only breaks ties.
+   const sortSpec = {};
     if (q) sortSpec.score = { $meta: 'textScore' };
-    sortSpec._id = 1;
+    if (sort) Object.assign(sortSpec, SEARCH_SORT_OPTIONS[sort]);
+    else if (!q) Object.assign(sortSpec, SEARCH_SORT_OPTIONS.newest);
+   sortSpec._id = 1;
 
     // 3) Projection: leave the (long) reviews array out of list results;
     const projection = { reviews: 0 };
@@ -115,7 +113,7 @@ exports.addReview = async (req, res, next) => {
     );
 
     if (!product) {
-      const exists = await Product.exists({ _id: id, isActive: true });
+      const exists = await Product.exists({ _id: id });
       if (!exists) {
         return res
           .status(404)
