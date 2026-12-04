@@ -174,21 +174,30 @@ const deleteProduct = async (req, res) => {
       });
     }
 
-    // حذف كل الصور من Cloudinary أولاً
-    for (const image of product.images) {
-      await deleteFromCloudinary(image.public_id);
-    }
+    const imageIds = product.images.map(
+      (image) => image.public_id
+    );
 
-    // حذف المنتج من MongoDB بعد حذف صوره
     await Product.findByIdAndDelete(req.params.id);
+
+    const results = await Promise.allSettled(
+      imageIds.map((id) => deleteFromCloudinary(id))
+    );
+
+    const failedDeletes = results.filter(
+      (result) => result.status === "rejected"
+    );
 
     return res.status(200).json({
       status: "success",
-      data: { msg: "Product deleted successfully" },
+      data: {
+        msg: "Product deleted successfully",
+        cleanupWarning: failedDeletes.length > 0,
+      },
     });
 
   } catch (error) {
-    return res.status(400).json({
+    return res.status(500).json({
       status: "error",
       data: { msg: error.message },
     });

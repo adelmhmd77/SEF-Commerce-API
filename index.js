@@ -1,8 +1,7 @@
-
 require('dotenv').config(); // must be first
 
-const dns = require("node:dns");
-dns.setServers(["1.1.1.1", "8.8.8.8", "8.8.4.4"]);
+const dns = require('node:dns');
+dns.setServers(['1.1.1.1', '8.8.8.8', '8.8.4.4']);
 
 const express = require('express');
 const cors = require('cors');
@@ -10,21 +9,35 @@ const cookieParser = require('cookie-parser');
 const morgan = require('morgan');
 
 const connectDB = require('./DB/connection');
-
 const { errorHandler, notFound } = require('./middleware/errorHandler');
 
 const app = express();
 
 
 app.use(cors());
+
+// Stripe webhook must receive the raw body before express.json().
+app.use(
+  '/payments/webhook',
+  express.raw({ type: 'application/json' })
+);
+
+// Parse JSON requests after the Stripe webhook raw-body middleware.
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
-app.use(require("./middleware/blockOwnerRole"));
+
+app.use(require('./middleware/blockOwnerRole'));
+
 app.use('/users', require('./routes/user.routes'));
 app.use('/auth', require('./routes/auth.routes'));
 app.use('/api/auth', require('./routes/auth.routes'));
 // app.use('/products' , require("./routes/product.routes"));
+
+// Team page
+app.get('/team', (req, res) => {
+  res.sendFile('/run/media/adelmohammed/Programming/SEF-Commerce-API/team.html');
+});
 
 if (process.env.NODE_ENV === 'development') {
   app.use(morgan('dev'));
@@ -70,12 +83,31 @@ app.get('/', (req, res) => {
 <tr><td class="method PATCH">PATCH</td><td><code>http://localhost:5000/users/profile</code></td><td>Update own profile (protected)</td></tr>
 <tr><td class="method PATCH">PATCH</td><td><code>http://localhost:5000/users/:id/role</code></td><td>Update a user's role (owner account)</td></tr>
 <tr><td class="method DELETE">DELETE</td><td><code>http://localhost:5000/users/:id</code></td><td>Delete a user (owner account)</td></tr>
+<tr><td class="method GET">GET</td><td><code>http://localhost:5000/api/wishlists/my</code></td><td>Get logged-in user's wishlist</td></tr>
+<tr><td class="method POST">POST</td><td><code>http://localhost:5000/api/wishlists/add/:productId</code></td><td>Add product to wishlist</td></tr>
+<tr><td class="method DELETE">DELETE</td><td><code>http://localhost:5000/api/wishlists/remove/:productId</code></td><td>Remove product from wishlist</td></tr>
+<tr><td class="method DELETE">DELETE</td><td><code>http://localhost:5000/api/wishlists/clear</code></td><td>Clear entire wishlist</td></tr>
+<tr><td class="method POST">POST</td><td><code>http://localhost:5000/api/orders</code></td><td>Create order from cart (protected)</td></tr>
+<tr><td class="method POST">POST</td><td><code>http://localhost:5000/payments/create-intent</code></td><td>Create Stripe PaymentIntent (protected)</td></tr>
+<tr><td class="method POST">POST</td><td><code>http://localhost:5000/payments/webhook</code></td><td>Stripe webhook (no auth)</td></tr>
+<tr><td class="method GET">GET</td><td><code>http://localhost:5000/admin/orders</code></td><td>List orders with filters (admin)</td></tr>
+<tr><td class="method GET">GET</td><td><code>http://localhost:5000/admin/orders/:id</code></td><td>Get order details (admin)</td></tr>
+<tr><td class="method PATCH">PATCH</td><td><code>http://localhost:5000/admin/orders/:id/status</code></td><td>Update order status (admin)</td></tr>
+<tr><td class="method GET">GET</td><td><code>http://localhost:5000/admin/carts</code></td><td>List carts with items (admin)</td></tr>
+<tr><td class="method GET">GET</td><td><code>http://localhost:5000/admin/wishlists</code></td><td>List wishlists (admin)</td></tr>
+<tr><td class="method GET">GET</td><td><code>http://localhost:5000/admin/wishlists/stats</code></td><td>Top 10 wishlisted products (admin)</td></tr>
+<tr><td class="method GET">GET</td><td><code>http://localhost:5000/admin/dashboard</code></td><td>Admin dashboard stats (admin)</td></tr>
 </table>
 </body>
 </html>`);
-
 });
 
+app.use('/api/auth', require('./routes/auth.routes'));
+app.use('/api/carts', require('./routes/cart.routes'));
+app.use('/api/wishlists', require('./routes/wishlist.routes'));
+app.use('/api/orders', require('./routes/order.routes'));
+app.use('/payments', require('./routes/payment.routes'));
+app.use('/admin', require('./routes/admin.routes'));
 app.use('/api/', require('./routes/auth.routes'));
 
 app.use(notFound);      // 404 handler
@@ -85,9 +117,13 @@ const PORT = process.env.PORT || 5000;
 
 const start = async () => {
   await connectDB();
-  app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+
+  app.listen(PORT, () => {
+    console.log(`Server running on port ${PORT}`);
+  });
 };
 
 start();
+
 
 module.exports = app; // useful for Vercel / testing 

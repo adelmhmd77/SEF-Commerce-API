@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SEF Commerce API - Team</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: system-ui, -apple-system, sans-serif;
+    background: #f8f9fa;
+    color: #222;
+    line-height: 1.6;
+  }
+  .container { max-width: 1100px; margin: 0 auto; padding: 3rem 1.5rem; }
+  header { text-align: center; margin-bottom: 3rem; }
+  h1 { font-size: 2.5rem; font-weight: 700; color: #1a1a2e; margin-bottom: .5rem; }
+  .subtitle { color: #666; font-size: 1.1rem; }
+  .team-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.5rem;
+  }
+  .card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 1.5rem;
+    box-shadow: 0 4px 20px rgba(0,0,0,.06);
+    transition: transform .2s, box-shadow .2s;
+    text-align: center;
+  }
+  .card:hover { transform: translateY(-4px); box-shadow: 0 8px 30px rgba(0,0,0,.1); }
+  .avatar {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid #eef;
+    margin-bottom: 1rem;
+  }
+  .name { font-size: 1.25rem; font-weight: 600; color: #1a1a2e; margin-bottom: .25rem; }
+  .role { color: #667eea; font-weight: 500; font-size: .9rem; margin-bottom: 1rem; }
+  .links { display: flex; justify-content: center; gap: .75rem; flex-wrap: wrap; }
+  .link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: #f0f0f5;
+    color: #444;
+    text-decoration: none;
+    transition: all .2s;
+  }
+  .link:hover { background: #667eea; color: #fff; transform: scale(1.1); }
+  .link svg { width: 20px; height: 20px; }
+  .badge {
+    display: inline-block;
+    padding: .25rem .75rem;
+    border-radius: 999px;
+    font-size: .75rem;
+    font-weight: 600;
+    background: #eef;
+    color: #667eea;
+    margin-top: .75rem;
+  }
+  footer { text-align: center; margin-top: 3rem; color: #999; font-size: .9rem; }
+  @media (max-width: 600px) {
+    h1 { font-size: 2rem; }
+    .team-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>Our Team</h1>
+    <p class="subtitle">SEF Commerce API — SEF Academy Training Program</p>
+  </header>
+
+  <div class="team-grid" id="teamGrid"></div>
+
+  <footer>
+    Built with Node.js, Express & MongoDB · SEF Academy 2026
+  </footer>
+</div>
+
+<script>
+const team = [
+  {
+    id: 1,
+    name: "Adel Mohammed",
+    role: "Developer",
+    website: "https://adel-mhmd.vercel.app/",
+    instagram: "https://www.instagram.com/adel.mhmd77/",
+    facebook: "https://www.facebook.com/adel.mohammed.393460",
+    linkedin: "https://www.linkedin.com/in/adel-mohammed-7122b33a3/",
+    github: "https://github.com/adelmhmd77",
+    whatsapp: "https://wa.me/201129142737",
+    img: "https://github.com/adelmhmd77.png",
+  },
+];
+
+const icons = {
+  website: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>`,
+  github: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0112 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/></svg>`,
+  linkedin: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>`,
+  instagram: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>`,
+  facebook: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>`,
+  whatsapp: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.466-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.611-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.273-.272.198-.57.678-.705 1.023-.119.302-.198.619-.241.834-.06.346-.118.59-.086.787.032.198.083.396.22.597.273.4.88 1.182 1.307 1.666.428.485.792.84 1.095 1.097.316.273.618.458.783.61.19.165.272.266.512.42.362.237.57.302.612.322.032.01.173-.083.402-.395.228-.31.384-.73.384-1.134 0-.273-.01-.57-.033-.862-.023-.297-.118-.422-.256-.678-.237-.458-.792-1.244-.792-2.167 0-.274.372-.586.508-.778a.98.98 0 0 1 .775-.39c.328 0 .608.07.82.24.23.16.425.386.51.85.06.355.055.547-.026.77-.08.223-.28.504-.58.91-.29.405-.57.8-.76 1.07-.2.273-.346.53-.516.88-.186.346-.264.535-.22.694.04.14.137.28.338.413.338.208.727.454 1.03.695.338.262.627.462.895.683.414.34.71.666.872.98.146.298.13.52-.017.774-.148.23-.475.43-.77.573-.25.125-.39.206-.67.25-.33.04-.67.03-.89-.043-.164-.05-.39-.12-.66-.25z"/></svg>`
+};
+
+const grid = document.getElementById('teamGrid');
+team.forEach(member => {
+  const card = document.createElement('div');
+  card.className = 'card';
+  const links = [];
+  if (member.website) links.push({href: member.website, icon: icons.website, title: 'Website'});
+  if (member.github) links.push({href: member.github, icon: icons.github, title: 'GitHub'});
+  if (member.linkedin) links.push({href: member.linkedin, icon: icons.linkedin, title: 'LinkedIn'});
+  if (member.instagram) links.push({href: member.instagram, icon: icons.instagram, title: 'Instagram'});
+  if (member.facebook) links.push({href: member.facebook, icon: icons.facebook, title: 'Facebook'});
+  if (member.whatsapp) links.push({href: member.whatsapp, icon: icons.whatsapp, title: 'WhatsApp'});
+  
+  card.innerHTML = `
+    <img src="${member.img}" alt="${member.name}" class="avatar" onerror="this.src='https://ui-avatars.com/api/?name=${encodeURIComponent(member.name)}&background=667eea&color=fff'">
+    <div class="name">${member.name}</div>
+    <div class="role">${member.role}</div>
+    <div class="links">
+      ${links.map(l => `<a href="${l.href}" target="_blank" rel="noopener noreferrer" class="link" title="${l.title}">${l.icon}</a>`).join('')}
+    </div>
+    <span class="badge">SEF Academy</span>
+  `;
+  grid.appendChild(card);
+});
+</script>
+</body>
+</html>
