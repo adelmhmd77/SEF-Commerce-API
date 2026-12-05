@@ -1,13 +1,17 @@
+
 const Joi = require('joi');
 
-const validate = (schema) => (req, res, next) => {
+const validate = (schema) => async (req, res, next) => {
   const schemaBySection =
     typeof schema?.validate === 'function' ? { body: schema } : schema;
+
   const toValidate = {};
   const sections = ['body', 'params', 'query'];
 
   sections.forEach((section) => {
-    if (schemaBySection[section]) toValidate[section] = req[section];
+    if (schemaBySection[section]) {
+      toValidate[section] = req[section];
+    }
   });
 
   const validationSchema = Joi.object(schemaBySection);
@@ -19,6 +23,7 @@ const validate = (schema) => (req, res, next) => {
 
   if (error) {
     const errors = error.details.map((d) => d.message);
+
     return res.status(400).json({
       success: false,
       message: errors.join(', '),
