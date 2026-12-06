@@ -1,7 +1,7 @@
 const Joi = require('joi');
 
 
-//TASK 2: search query + review validation
+// search query + review validation
 const SEARCH_SORT_VALUES = [
   'newest',
   'oldest',
@@ -11,7 +11,7 @@ const SEARCH_SORT_VALUES = [
   'name',
 ];
 
-// rating 1-5 (required), comment up to 500 characters (optional).
+// rating
 const reviewSchema = Joi.object({
   rating: Joi.number().integer().min(1).max(5).required().messages({
     'number.base': 'Rating must be a number',

@@ -47,7 +47,7 @@ exports.searchProducts = async (req, res, next) => {
       });
     }
 
-    // 1) Filter: only active products, then add each filter that was sent.
+    // 1) Filter
     const filter = { isActive: true };
 
     if (q) filter.$text = {$search: q }; 
@@ -69,18 +69,17 @@ exports.searchProducts = async (req, res, next) => {
       if (maxPrice !== undefined) filter.price.$lte = maxPrice;
     }
 
-    // 2) Sort: with q, best text match first; ?sort= only breaks ties.
+    // 2) Sort
    const sortSpec = {};
     if (q) sortSpec.score = { $meta: 'textScore' };
     if (sort) Object.assign(sortSpec, SEARCH_SORT_OPTIONS[sort]);
     else if (!q) Object.assign(sortSpec, SEARCH_SORT_OPTIONS.newest);
    sortSpec._id = 1;
 
-    // 3) Projection: leave the (long) reviews array out of list results;
+    // 3) Projection
     const projection = { reviews: 0 };
     if (q) projection.score = { $meta: 'textScore' };
 
-    // 4) Run the page query and the total count together.
     const [products, total] = await Promise.all([
       Product.find(filter, projection)
         .sort(sortSpec)
@@ -141,7 +140,7 @@ exports.addReview = async (req, res, next) => {
   }
 };
 
-// DELETE /products/:id/reviews/:rid  (protect; review author or admin)
+// DELETE /products/:id/reviews/:rid  
 exports.deleteReview = async (req, res, next) => {
   try {
     const { id, rid } = req.params;
@@ -183,7 +182,7 @@ exports.deleteReview = async (req, res, next) => {
   }
 };
 
-// GET /products/:id/reviews  (public, newest first)
+// GET /products/:id/reviews  
 exports.getProductReviews = async (req, res, next) => {
   try {
     const product = await Product.findOne({
