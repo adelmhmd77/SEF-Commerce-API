@@ -1,0 +1,4 @@
+$kind: http-request
+url: "{{baseUrl}}/auth/admin-test"
+method: GET
+order: 8000

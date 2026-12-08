@@ -111,3 +111,52 @@ Training program by **SEF Academy**.
 - Submit one pull request per task targeting the `dev` branch.
 - Use descriptive branch names and commit messages.
 - Each pull request should receive at least one team member review and approval before merging.
+
+
+## Authorization (`Auth`)
+
+In this module, we implemented a complete authentication and authorization flow using **JWT (JSON Web Tokens)**, **bcryptjs**, and **Nodemailer**.
+
+### What Was Implemented:
+* **User Registration & Verification:** Users can register a new account, and a verification **OTP (One-Time Password)** is sent to their email via **Nodemailer** to verify the account.
+* **Password Security:** Passwords are encrypted and hashed before saving to the database using **bcryptjs**.
+* **Login & Token Generation:** Authenticated users receive a signed **JWT** upon login to access protected routes (`Authorization: Bearer <token>`).
+* **Password Reset Flow:** Implemented Forgot Password and Reset Password endpoints using OTP verification via email.
+* **Protected Routes & Role-Based Access:** Added authentication middleware to verify JWTs and restrict endpoints based on user roles (`user` / `admin`).
+* **API Documentation:** Tested and documented all auth endpoints, request bodies, and response examples (success & error cases) in the **Postman Collection**.
+
+### Auth Endpoints Overview:
+| Method | Endpoint | Description | Access |
+| :--- | :--- | :--- | :--- |
+| `POST` | `/api/auth/send-otp` | Register a new user & send verification OTP | Public |
+| `POST` | `/api/auth/verify-otp` | Verify user email using the sent OTP | Public |
+| `POST` | `/api/auth/login` | Authenticate user & return JWT token | Public |
+| `POST` | `/api/auth/forgot-password/send-otp` | Send OTP to reset forgotten password | Public |
+| `POST` | `/api/auth/reset-password/verify-otp` | Verify OTP and set a new password | Public |
+| `GET` | `/api/auth/me` | Get current logged-in user profile | Private (Bearer Token) |
+
+### Environment Variables (`.env`) Required for Auth:
+Make sure to configure the following variables in your `.env` file:
+```env
+JWT_SECRET
+JWT_EXPIRES_IN
+EMAIL_USER
+EMAIL_PASS
+
+-
+
+## Admin Dashboard
+
+Implemented the admin dashboard statistics endpoint (`GET /admin/dashboard`) protected with authentication (`protect`) and role authorization (`adminOnly`), running independent MongoDB aggregations and queries in parallel via `Promise.all`.
+
+### What Was Implemented:
+- **Revenue Analytics:** Calculates total revenue, current month revenue, previous month revenue, and month-over-month growth percentage (rounded to one decimal place, or `null` when previous month revenue is `0`), counting only orders with `paymentStatus: 'paid'`.
+- **Orders by Status:** Returns counts for all statuses (`pending`, `confirmed`, `processing`, `shipped`, `delivered`, `cancelled`, `returned`), including `0` for statuses with no orders.
+- **Top Products:** Returns the top 5 best-selling products (`unitsSold` and `revenue`) using `$unwind` and `$group`, excluding `cancelled` and `returned` orders.
+- **Daily Revenue:** Returns daily revenue and order counts for the last 7 days, filling days with no orders or revenue with `0`.
+- **Recent Orders & Customers:** Returns the 5 most recent orders with populated `user` details (`username`, `email`) and total customers count (`role: 'customer'`).
+
+### Admin Dashboard Endpoint:
+| Method | Endpoint | Description | Access |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/admin/dashboard` | Get store overview statistics (revenue, orders, top products, daily revenue, recent orders, total customers) | Private (Admin only) |

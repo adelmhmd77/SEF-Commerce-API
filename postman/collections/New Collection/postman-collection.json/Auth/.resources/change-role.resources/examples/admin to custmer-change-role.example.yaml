@@ -1,0 +1,30 @@
+$kind: http-example
+request:
+  url: "{{baseUrl}}/auth/change-role"
+  method: GET
+  headers:
+    Authorization: Bearer                          eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZiMDVlMTk2MmIyMjQxZDY1YjNiZDhjMSIsInJvbGUiOiJhZG1pbiIsImlhdCI6MTc5Njc1OTE0MywiZXhwIjoxNzk5MzUxMTQzfQ.VlOq7OMqOuuV-VukwYdBrv7s7YalU9A3Tm_9fBiLNxg
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    X-Powered-By: Express
+    Access-Control-Allow-Origin: "*"
+    Content-Type: application/json; charset=utf-8
+    Content-Length: "114"
+    ETag: W/"72-Y/tlXZEvgVq/1uod1xmFAXcTXQc"
+    Date: Tue, 08 Dec 2026 19:58:24 GMT
+    Connection: keep-alive
+    Keep-Alive: timeout=5
+  body:
+    type: json
+    content: |-
+      {
+        "success": true,
+        "message": "Role changed successfully",
+        "user": {
+          "_id": "6b05e1962b2241d65b3bd8c1",
+          "role": "customer"
+        }
+      }
+order: 2000

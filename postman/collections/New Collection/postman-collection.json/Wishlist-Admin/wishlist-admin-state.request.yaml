@@ -1,0 +1,4 @@
+$kind: http-request
+url: "{{baseUrl}}/whishlist/admin/state"
+method: GET
+order: 2000

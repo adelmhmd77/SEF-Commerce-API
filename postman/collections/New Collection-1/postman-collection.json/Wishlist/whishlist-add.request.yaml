@@ -1,0 +1,113 @@
+$kind: http-request
+url: "{{baseUrl}}/whishlist/add/{productid}"
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \  \"success\": true,\r
+
+    \  \"message\": \"string\",\r
+
+    \  \"wishlist\": {\r
+
+    \    \"_id\": \"string\",\r
+
+    \    \"user\": \"string\",\r
+
+    \    \"products\": [\r
+
+    \      {\r
+
+    \        \"_id\": \"string\",\r
+
+    \        \"name\": \"Wireless Headphones\",\r
+
+    \        \"slug\": \"wireless-headphones\",\r
+
+    \        \"shortDescription\": \"High quality wireless headphones\",\r
+
+    \        \"description\": \"Full product description...\",\r
+
+    \        \"price\": 299.99,\r
+
+    \        \"discountPrice\": 249.99,\r
+
+    \        \"stock\": 50,\r
+
+    \        \"sku\": \"WH-001\",\r
+
+    \        \"images\": [\r
+
+    \          {\r
+
+    \            \"public_id\": \"ecommerce-products/abc123\",\r
+
+    \            \"url\": \"https://res.cloudinary.com/...\"\r
+
+    \          }\r
+
+    \        ],\r
+
+    \        \"category\": \"electronics\",\r
+
+    \        \"subcategory\": \"audio\",\r
+
+    \        \"brand\": \"Sony\",\r
+
+    \        \"tags\": [\r
+
+    \          \"wireless\",\r
+
+    \          \"audio\"\r
+
+    \        ],\r
+
+    \        \"reviews\": [\r
+
+    \          {\r
+
+    \            \"_id\": \"string\",\r
+
+    \            \"user\": \"string\",\r
+
+    \            \"username\": \"string\",\r
+
+    \            \"rating\": 4,\r
+
+    \            \"comment\": \"Great product!\",\r
+
+    \            \"createdAt\": \"2026-10-26T19:39:25.289Z\",\r
+
+    \            \"updatedAt\": \"2026-10-26T19:39:25.289Z\"\r
+
+    \          }\r
+
+    \        ],\r
+
+    \        \"averageRating\": 4.5,\r
+
+    \        \"numReviews\": 12,\r
+
+    \        \"featured\": false,\r
+
+    \        \"isActive\": true,\r
+
+    \        \"createdBy\": \"string\",\r
+
+    \        \"createdAt\": \"2026-10-26T19:39:25.289Z\",\r
+
+    \        \"updatedAt\": \"2026-10-26T19:39:25.289Z\"\r
+
+    \      }\r
+
+    \    ],\r
+
+    \    \"createdAt\": \"2026-10-26T19:39:25.289Z\",\r
+
+    \    \"updatedAt\": \"2026-10-26T19:39:25.289Z\"\r
+
+    \  }\r
+
+    }"
+order: 1000

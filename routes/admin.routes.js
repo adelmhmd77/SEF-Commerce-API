@@ -7,8 +7,8 @@ const {
   getAdminCarts,
   getAdminWishlists,
   getWishlistStats,
-  getAdminDashboard
 } = require('../controllers/admin.controller');
+const { getAdminDashboard } = require('../controllers/dashboard.controller');
 const { protect } = require('../middleware/auth.middleware');
 const { adminOnly } = require('../middleware/role.middleware');
 

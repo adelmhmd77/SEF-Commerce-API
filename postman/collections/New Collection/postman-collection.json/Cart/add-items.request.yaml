@@ -1,0 +1,13 @@
+$kind: http-request
+url: "{{baseUrl}}/carts/items"
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \  \"productId\": \"665f1a2b3c4d5e6f7a8b9c0d\",\r
+
+    \  \"quantity\": 2\r
+
+    }"
+order: 2000
