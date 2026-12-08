@@ -3,6 +3,7 @@ const Order = require('../models/Order.model');
 const Product = require('../models/Product.model');
 const Cart = require('../models/Cart.model');
 const { createOrderSchema } = require('../validation/order.validation');
+const { sendOrderStatusEmail } = require('../utils/sendEmail'); // Task 5B
 // const { sendOrderConfirmationEmail } = require('../services/email.service'); // TODO: enable when Task 6 is merged
 
 const round2 = (n) => Math.round((n + Number.EPSILON) * 100) / 100;
@@ -113,3 +114,106 @@ exports.createOrder = async (req, res, next) => {
     if (session) await session.endSession();
   }
 };
+
+// ==================== Task 5B: Customer orders & cancel (Kirollos) ====================
+const CANCELLABLE_STATUSES = ['pending', 'confirmed'];
+
+// Restores stock for every item. Runs inside the caller's transaction. Used by Task 7.
+const restoreOrderStock = async (order, session) => {
+  if (!order?.items?.length) return;
+  const ops = order.items.map((item) => ({
+    updateOne: {
+      filter: { _id: item.product },
+      update: { $inc: { stock: item.quantity } },
+    },
+  }));
+  await Product.bulkWrite(ops, { session });
+};
+
+// GET /api/orders/my?page=1&limit=10&status=pending
+const getMyOrders = async (req, res, next) => {
+  try {
+    const page = Math.max(parseInt(req.query.page, 10) || 1, 1);
+    const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 10, 1), 50);
+    const { status } = req.query;
+    const filter = { user: req.user._id };
+
+    if (status) {
+      const allowed = Order.schema.path('status').enumValues;
+      if (!allowed.includes(status)) {
+        throw httpError(400, `Invalid status. Allowed: ${allowed.join(', ')}`);
+      }
+      filter.status = status;
+    }
+
+    const [orders, total] = await Promise.all([
+      Order.find(filter).sort({ createdAt: -1 }).skip((page - 1) * limit).limit(limit).lean(),
+      Order.countDocuments(filter),
+    ]);
+
+    return res.status(200).json({ orders, page, pages: Math.ceil(total / limit), total });
+  } catch (err) {
+    return next(err);
+  }
+};
+
+// GET /api/orders/my/:id
+const getMyOrderById = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    if (!mongoose.isValidObjectId(id)) throw httpError(400, 'Invalid order id');
+
+    // Filtering by user => another user's order is just "not found"
+    const order = await Order.findOne({ _id: id, user: req.user._id }).lean();
+    if (!order) throw httpError(404, 'Order not found');
+
+    return res.status(200).json({ success: true, data: order });
+  } catch (err) {
+    return next(err);
+  }
+};
+
+// PATCH /api/orders/my/:id/cancel
+const cancelMyOrder = async (req, res, next) => {
+  let session;
+  try {
+    const { id } = req.params;
+    if (!mongoose.isValidObjectId(id)) throw httpError(400, 'Invalid order id');
+
+    session = await mongoose.startSession();
+    let order;
+
+    await session.withTransaction(async () => {
+      order = await Order.findOne({ _id: id, user: req.user._id }).session(session);
+      if (!order) throw httpError(404, 'Order not found');
+
+      if (!CANCELLABLE_STATUSES.includes(order.status)) {
+        throw httpError(400, `Order cannot be cancelled when its status is "${order.status}"`);
+      }
+
+      await restoreOrderStock(order, session);
+      order.status = 'cancelled';
+      order.cancelledAt = new Date();
+      await order.save({ session });
+    });
+
+    // After commit: email failure must not undo the cancel
+    try {
+      await sendOrderStatusEmail(order, req.user);
+    } catch (emailErr) {
+      console.error('Order status email failed:', emailErr.message);
+    }
+
+    return res.status(200).json({ success: true, data: order });
+  } catch (err) {
+    return next(err);
+  } finally {
+    if (session) await session.endSession();
+  }
+};
+
+module.exports.restoreOrderStock = restoreOrderStock;
+module.exports.getMyOrders = getMyOrders;
+module.exports.getMyOrderById = getMyOrderById;
+module.exports.cancelMyOrder = cancelMyOrder;
+// ==================== End Task 5B ====================
