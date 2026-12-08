@@ -6,10 +6,14 @@ const nodemailer = require('nodemailer');
 const User = require('../models/User.model');
 const OTP = require('../models/OTP.model');
 const validate = require('../middleware/validate');
+const { protect } = require('../middleware/auth.middleware');
 const { adminOnly } = require('../middleware/role.middleware');
-const { updateProfileSchema } = require('../validation/user.validation');
+const {
+  updateProfileSchema,
+  changePasswordSchema,
+} = require('../validation/user.validation');
 const authSchemas = require('../validation/auth.validation');
-const { updateProfile } = require('../controllers/user.controller');
+const { updateProfile, changePassword } = require('../controllers/user.controller');
 const { generateOTP } = require('../utils/generateOTP');
 
 const tests = [];
@@ -124,6 +128,7 @@ test('running API protects the auth and user profile routes without a token', as
   for (const [path, method, body] of [
     ['/auth/me', 'GET'],
     ['/users/profile', 'PATCH', {}],
+    ['/users/change-password', 'PATCH', {}],
   ]) {
     const { response } = await requestApi(path, {
       method,
@@ -674,6 +679,73 @@ test('profile schema rejects non-URL avatars and invalid phone numbers', () => {
   assert.ok(updateProfileSchema.validate({ phone: 'abc' }).error);
 });
 
+test('change-password validates input and handles incorrect, repeated, and successful changes', async () => {
+  assert.ok(changePasswordSchema.validate({ currentPassword: 'old-password' }).error);
+  assert.ok(changePasswordSchema.validate({
+    currentPassword: 'old-password',
+    newPassword: 'short',
+  }).error);
+  assert.equal(changePasswordSchema.validate({
+    currentPassword: 'old-password',
+    newPassword: 'new-password',
+  }).error, undefined);
+
+  const makeUser = (matchesCurrentPassword) => ({
+    password: 'stored-hash',
+    comparePassword: async (password) => (
+      password === 'old-password' && matchesCurrentPassword
+    ),
+    save: async function () {
+      this.saved = true;
+    },
+  });
+
+  await withOverrides(User, {
+    findById: (id) => ({
+      select: async (fields) => {
+        assert.equal(id, userId);
+        assert.equal(fields, '+password');
+        return makeUser(false);
+      },
+    }),
+  }, async () => {
+    const result = await invokeController(changePassword, {
+      currentPassword: 'wrong-password',
+      newPassword: 'new-password',
+    }, { _id: userId });
+    assert.equal(result.res.statusCode, 400);
+    assert.equal(result.res.body.message, 'Current password is incorrect');
+  });
+
+  await withOverrides(User, {
+    findById: () => ({
+      select: async () => makeUser(true),
+    }),
+  }, async () => {
+    const result = await invokeController(changePassword, {
+      currentPassword: 'old-password',
+      newPassword: 'old-password',
+    }, { _id: userId });
+    assert.equal(result.res.statusCode, 400);
+  });
+
+  const user = makeUser(true);
+  await withOverrides(User, {
+    findById: () => ({
+      select: async () => user,
+    }),
+  }, async () => {
+    const result = await invokeController(changePassword, {
+      currentPassword: 'old-password',
+      newPassword: 'new-password',
+    }, { _id: userId });
+    assert.equal(result.res.statusCode, 200);
+    assert.equal(result.res.body.message, 'Password changed successfully');
+    assert.equal(user.password, 'new-password');
+    assert.equal(user.saved, true);
+  });
+});
+
 test('routes load and expose the protected profile and auth endpoints', () => {
   const userRouter = require('../routes/user.routes');
   const authRouter = require('../routes/auth.routes');
@@ -685,6 +757,15 @@ test('routes load and expose the protected profile and auth endpoints', () => {
     .map((layer) => layer.route.path);
 
   assert.ok(userPaths.includes('/profile'));
+  assert.ok(userPaths.includes('/change-password'));
+  assert.ok(
+    userPaths.indexOf('/change-password') < userPaths.indexOf('/:id'),
+    'change-password should be registered before dynamic user-id routes'
+  );
+  const changePasswordRoute = userRouter.stack.find(
+    (layer) => layer.route?.path === '/change-password'
+  );
+  assert.ok(changePasswordRoute.route.stack.some((layer) => layer.handle === protect));
   assert.ok(userPaths.indexOf('/profile') < userPaths.indexOf('/:id/role'));
   assert.ok(authPaths.includes('/register/send-otp'));
   assert.ok(authPaths.includes('/verify-otp'));

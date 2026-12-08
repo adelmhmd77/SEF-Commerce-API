@@ -16,7 +16,13 @@ const addUserSchema = joi.object({
     phone: joi.string().pattern(/^[0-9+]+$/).required()
 })
 
+const changePasswordSchema = joi.object({
+    currentPassword: joi.string().required(),
+    newPassword: joi.string().min(8).required()
+})
+
 module.exports = {
     updateProfileSchema,
-    addUserSchema
-}
+    addUserSchema,
+    changePasswordSchema
+};
