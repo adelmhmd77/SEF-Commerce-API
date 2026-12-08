@@ -39,6 +39,11 @@ app.get('/team', (req, res) => {
   res.sendFile('/run/media/adelmohammed/Programming/SEF-Commerce-API/team.html');
 });
 
+// Progress page
+app.get('/progress', (req, res) => {
+  res.sendFile('/run/media/adelmohammed/Programming/SEF-Commerce-API/progress.html');
+});
+
 if (process.env.NODE_ENV === 'development') {
   app.use(morgan('dev'));
 }
@@ -90,6 +95,12 @@ app.get('/', (req, res) => {
 <tr><td class="method POST">POST</td><td><code>http://localhost:5000/api/orders</code></td><td>Create order from cart (protected)</td></tr>
 <tr><td class="method POST">POST</td><td><code>http://localhost:5000/payments/create-intent</code></td><td>Create Stripe PaymentIntent (protected)</td></tr>
 <tr><td class="method POST">POST</td><td><code>http://localhost:5000/payments/webhook</code></td><td>Stripe webhook (no auth)</td></tr>
+<tr><td class="method GET">GET</td><td><code>http://localhost:5000/products</code></td><td>List active products (public)</td></tr>
+<tr><td class="method GET">GET</td><td><code>http://localhost:5000/products/search</code></td><td>Advanced product search (public)</td></tr>
+<tr><td class="method GET">GET</td><td><code>http://localhost:5000/products/:id</code></td><td>Get product by ID (public)</td></tr>
+<tr><td class="method POST">POST</td><td><code>http://localhost:5000/products</code></td><td>Create product (admin, multipart)</td></tr>
+<tr><td class="method PUT">PUT</td><td><code>http://localhost:5000/products/update/:id</code></td><td>Update product (admin, multipart)</td></tr>
+<tr><td class="method DELETE">DELETE</td><td><code>http://localhost:5000/products/:id</code></td><td>Delete product (admin)</td></tr>
 <tr><td class="method GET">GET</td><td><code>http://localhost:5000/admin/orders</code></td><td>List orders with filters (admin)</td></tr>
 <tr><td class="method GET">GET</td><td><code>http://localhost:5000/admin/orders/:id</code></td><td>Get order details (admin)</td></tr>
 <tr><td class="method PATCH">PATCH</td><td><code>http://localhost:5000/admin/orders/:id/status</code></td><td>Update order status (admin)</td></tr>
@@ -97,6 +108,7 @@ app.get('/', (req, res) => {
 <tr><td class="method GET">GET</td><td><code>http://localhost:5000/admin/wishlists</code></td><td>List wishlists (admin)</td></tr>
 <tr><td class="method GET">GET</td><td><code>http://localhost:5000/admin/wishlists/stats</code></td><td>Top 10 wishlisted products (admin)</td></tr>
 <tr><td class="method GET">GET</td><td><code>http://localhost:5000/admin/dashboard</code></td><td>Admin dashboard stats (admin)</td></tr>
+<tr><td class="method GET">GET</td><td><code>http://localhost:5000/progress</code></td><td>Project progress page</td></tr>
 </table>
 </body>
 </html>`);
@@ -105,6 +117,7 @@ app.get('/', (req, res) => {
 app.use('/api/auth', require('./routes/auth.routes'));
 app.use('/api/carts', require('./routes/cart.routes'));
 app.use('/api/wishlists', require('./routes/wishlist.routes'));
+app.use('/orders', require('./routes/order.routes'));
 app.use('/api/orders', require('./routes/order.routes'));
 app.use('/payments', require('./routes/payment.routes'));
 app.use('/admin', require('./routes/admin.routes'));

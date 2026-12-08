@@ -1,10 +1,13 @@
 const assert = require('node:assert/strict');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
+const mongoose = require('mongoose');
 const nodemailer = require('nodemailer');
 
 const User = require('../models/User.model');
 const OTP = require('../models/OTP.model');
+const Order = require('../models/Order.model');
+const Product = require('../models/Product.model');
 const validate = require('../middleware/validate');
 const { protect } = require('../middleware/auth.middleware');
 const { adminOnly } = require('../middleware/role.middleware');
@@ -12,6 +15,10 @@ const {
   updateProfileSchema,
   changePasswordSchema,
 } = require('../validation/user.validation');
+const {
+  reviewSchema,
+  searchProductsQuerySchema,
+} = require('../validation/product.validation');
 const authSchemas = require('../validation/auth.validation');
 const { updateProfile, changePassword } = require('../controllers/user.controller');
 const { generateOTP } = require('../utils/generateOTP');
@@ -729,11 +736,23 @@ test('change-password validates input and handles incorrect, repeated, and succe
     assert.equal(result.res.statusCode, 400);
   });
 
-  const user = makeUser(true);
+  const user = new User({
+    _id: userId,
+    username: 'Test User',
+    email: 'test@example.com',
+    password: 'old-password',
+    role: 'customer',
+    isVerified: true,
+  });
+  user.save = async function () {
+    await User.schema.s.hooks.execPre('save', this);
+    this.saved = true;
+  };
+  await user.save();
+
   await withOverrides(User, {
-    findById: () => ({
-      select: async () => user,
-    }),
+    findById: () => ({ select: async () => user }),
+    findOne: () => ({ select: async () => user }),
   }, async () => {
     const result = await invokeController(changePassword, {
       currentPassword: 'old-password',
@@ -741,13 +760,414 @@ test('change-password validates input and handles incorrect, repeated, and succe
     }, { _id: userId });
     assert.equal(result.res.statusCode, 200);
     assert.equal(result.res.body.message, 'Password changed successfully');
-    assert.equal(user.password, 'new-password');
     assert.equal(user.saved, true);
+    assert.equal(await bcrypt.compare('new-password', user.password), true);
+    assert.equal(await bcrypt.compare('old-password', user.password), false);
+
+    const login = await invokeController(authController.login, {
+      email: 'test@example.com',
+      password: 'new-password',
+    });
+    assert.equal(login.res.statusCode, 200);
+    assert.ok(login.res.body.token);
+
+    const oldPasswordLogin = await invokeController(authController.login, {
+      email: 'test@example.com',
+      password: 'old-password',
+    });
+    assert.equal(oldPasswordLogin.res.statusCode, 401);
+  });
+});
+
+test('customer order list filters to the owner, status, and newest-first pagination', async () => {
+  const orderController = loadOrderController(async () => {});
+  const orders = [{ _id: 'order-1' }];
+  const calls = {};
+  const query = {
+    sort(value) {
+      calls.sort = value;
+      return this;
+    },
+    skip(value) {
+      calls.skip = value;
+      return this;
+    },
+    limit(value) {
+      calls.limit = value;
+      return this;
+    },
+    lean: async () => orders,
+  };
+
+  await withOverrides(Order, {
+    find: (filter) => {
+      calls.filter = filter;
+      return query;
+    },
+    countDocuments: async (filter) => {
+      calls.countFilter = filter;
+      return 21;
+    },
+  }, async () => {
+    const result = await invokeRequestHandler(orderController.getMyOrders, {
+      query: { page: '2', limit: '10', status: 'pending' },
+      user: { _id: userId },
+    });
+
+    assert.equal(result.res.statusCode, 200);
+    assert.deepEqual(result.res.body, { orders, page: 2, pages: 3, total: 21 });
+    assert.deepEqual(calls.filter, { user: userId, status: 'pending' });
+    assert.deepEqual(calls.countFilter, calls.filter);
+    assert.deepEqual(calls.sort, { createdAt: -1 });
+    assert.equal(calls.skip, 10);
+    assert.equal(calls.limit, 10);
+  });
+});
+
+test('customer order detail returns 404 for another owner and 400 for invalid ids', async () => {
+  const orderController = loadOrderController(async () => {});
+  await withOverrides(Order, {
+    findOne: (filter) => ({
+      lean: async () => {
+        assert.deepEqual(filter, {
+          _id: '507f1f77bcf86cd799439012',
+          user: userId,
+        });
+        return null;
+      },
+    }),
+  }, async () => {
+    await assert.rejects(
+      invokeRequestHandler(orderController.getMyOrderById, {
+        params: { id: '507f1f77bcf86cd799439012' },
+        user: { _id: userId },
+      }),
+      (error) => error.statusCode === 404
+    );
+    await assert.rejects(
+      invokeRequestHandler(orderController.getMyOrderById, {
+        params: { id: 'invalid-id' },
+        user: { _id: userId },
+      }),
+      (error) => error.statusCode === 400
+    );
+  });
+});
+
+test('customer cancellation restores stock and commits status before sending email', async () => {
+  let committed = false;
+  let emailSent = false;
+  let savedOptions;
+  let stockOperations;
+  const session = {
+    withTransaction: async (callback) => {
+      await callback();
+      committed = true;
+    },
+    endSession: async () => {},
+  };
+  const order = {
+    user: userId,
+    status: 'pending',
+    items: [
+      { product: 'product-1', quantity: 2 },
+      { product: 'product-2', quantity: 1 },
+    ],
+    save: async (options) => {
+      savedOptions = options;
+    },
+  };
+  const orderController = loadOrderController(async (emailedOrder, emailedUser) => {
+    assert.equal(committed, true);
+    assert.equal(emailedOrder, order);
+    assert.equal(emailedUser._id, userId);
+    emailSent = true;
+  });
+
+  await withOverrides(mongoose, {
+    startSession: async () => session,
+  }, async () => withOverrides(Order, {
+    findOne: (filter) => ({
+      session: (providedSession) => {
+        assert.equal(providedSession, session);
+        assert.deepEqual(filter, {
+          _id: '507f1f77bcf86cd799439012',
+          user: userId,
+        });
+        return Promise.resolve(order);
+      },
+    }),
+  }, async () => withOverrides(Product, {
+    bulkWrite: async (operations, options) => {
+      stockOperations = operations;
+      assert.equal(options.session, session);
+    },
+  }, async () => {
+    const result = await invokeRequestHandler(orderController.cancelMyOrder, {
+      params: { id: '507f1f77bcf86cd799439012' },
+      user: { _id: userId },
+    });
+
+    assert.equal(result.res.statusCode, 200);
+    assert.equal(order.status, 'cancelled');
+    assert.ok(order.cancelledAt instanceof Date);
+    assert.equal(savedOptions.session, session);
+    assert.deepEqual(stockOperations.map((operation) => operation.updateOne.update), [
+      { $inc: { stock: 2 } },
+      { $inc: { stock: 1 } },
+    ]);
+    assert.equal(emailSent, true);
+  })));
+});
+
+test('customer cannot cancel an order outside pending or confirmed status', async () => {
+  const session = {
+    withTransaction: async (callback) => callback(),
+    endSession: async () => {},
+  };
+  const orderController = loadOrderController(async () => {});
+  const order = {
+    status: 'shipped',
+    items: [{ product: 'product-1', quantity: 1 }],
+    save: async () => {
+      throw new Error('Shipped order must not be saved');
+    },
+  };
+
+  await withOverrides(mongoose, {
+    startSession: async () => session,
+  }, async () => withOverrides(Order, {
+    findOne: () => ({ session: async () => order }),
+  }, async () => withOverrides(Product, {
+    bulkWrite: async () => {
+      throw new Error('Shipped order stock must not be restored');
+    },
+  }, async () => {
+    await assert.rejects(
+      invokeRequestHandler(orderController.cancelMyOrder, {
+        params: { id: '507f1f77bcf86cd799439012' },
+        user: { _id: userId },
+      }),
+      (error) => error.statusCode === 400
+    );
+    assert.equal(order.status, 'shipped');
+  })));
+});
+
+test('product search combines active, text, category, tag, and price filters', async () => {
+  const productController = require('../controllers/product.controller');
+  const products = [{ _id: 'product-1' }];
+  const calls = {};
+  const query = {
+    sort(value) {
+      calls.sort = value;
+      return this;
+    },
+    skip(value) {
+      calls.skip = value;
+      return this;
+    },
+    limit(value) {
+      calls.limit = value;
+      return Promise.resolve(products);
+    },
+  };
+
+  await withOverrides(Product, {
+    find: (filter, projection) => {
+      calls.filter = filter;
+      calls.projection = projection;
+      return query;
+    },
+    countDocuments: async (filter) => {
+      calls.countFilter = filter;
+      return 1;
+    },
+  }, async () => {
+    const result = await invokeRequestHandler(productController.searchProducts, {
+      query: {
+        q: 'shoe',
+        category: 'footwear',
+        brand: 'Acme',
+        tags: 'sale,new',
+        minPrice: 20,
+        maxPrice: 80,
+        page: 2,
+        limit: 5,
+      },
+    });
+
+    assert.equal(result.res.statusCode, 200);
+    assert.deepEqual(result.res.body, { products, page: 2, pages: 1, total: 1 });
+    assert.equal(calls.filter.isActive, true);
+    assert.deepEqual(calls.filter.$text, { $search: 'shoe' });
+    assert.equal(calls.filter.category, 'footwear');
+    assert.equal(calls.filter.price.$gte, 20);
+    assert.equal(calls.filter.price.$lte, 80);
+    assert.equal(calls.filter.brand.test('acme'), true);
+    assert.equal(calls.filter.tags.$in.length, 2);
+    assert.deepEqual(calls.sort, { score: { $meta: 'textScore' }, _id: 1 });
+    assert.equal(calls.skip, 5);
+    assert.deepEqual(calls.countFilter, calls.filter);
+  });
+});
+
+test('product review validation requires an integer rating from 1 to 5', () => {
+  assert.equal(reviewSchema.validate({ rating: 5, comment: 'Good' }).error, undefined);
+  assert.ok(reviewSchema.validate({ rating: 0 }).error);
+  assert.ok(reviewSchema.validate({ rating: 6 }).error);
+  assert.ok(reviewSchema.validate({ rating: 2.5 }).error);
+
+  const validatedQuery = runValidation(searchProductsQuerySchema, {});
+  assert.equal(validatedQuery.continued, true);
+  assert.equal(validatedQuery.req.query.page, 1);
+  assert.equal(validatedQuery.req.query.limit, 10);
+});
+
+test('adding a product review recalculates and saves the rating within a transaction', async () => {
+  const productController = require('../controllers/product.controller');
+  const session = {
+    withTransaction: async (callback) => callback(),
+    endSession: async () => {},
+  };
+  const product = makeReviewProduct();
+  let savedSession;
+
+  product.save = async ({ session: saveSession }) => {
+    savedSession = saveSession;
+  };
+
+  await withOverrides(mongoose, {
+    startSession: async () => session,
+  }, async () => withOverrides(Product, {
+    findById: () => ({ session: async () => product }),
+  }, async () => {
+    const result = await invokeRequestHandler(productController.addReview, {
+      params: { id: '507f1f77bcf86cd799439012' },
+      body: { rating: 4, comment: 'Works well' },
+      user: { _id: userId },
+    });
+
+    assert.equal(result.res.statusCode, 201);
+    assert.equal(product.reviews.length, 1);
+    assert.equal(product.reviews[0].user, userId);
+    assert.equal(product.averageRating, 4);
+    assert.equal(product.numReviews, 1);
+    assert.equal(savedSession, session);
+  }));
+});
+
+test('duplicate product reviews return 400 without saving', async () => {
+  const productController = require('../controllers/product.controller');
+  const session = {
+    withTransaction: async (callback) => callback(),
+    endSession: async () => {},
+  };
+  const product = makeReviewProduct([{ user: userId, rating: 4 }]);
+
+  await withOverrides(mongoose, {
+    startSession: async () => session,
+  }, async () => withOverrides(Product, {
+    findById: () => ({ session: async () => product }),
+  }, async () => {
+    await assert.rejects(
+      invokeRequestHandler(productController.addReview, {
+        params: { id: '507f1f77bcf86cd799439012' },
+        body: { rating: 5 },
+        user: { _id: userId },
+      }),
+      (error) => error.statusCode === 400
+    );
+    assert.equal(product.reviews.length, 1);
+  }));
+});
+
+test('review owner restrictions and product review listing are enforced', async () => {
+  const productController = require('../controllers/product.controller');
+  const session = {
+    withTransaction: async (callback) => callback(),
+    endSession: async () => {},
+  };
+  const product = makeReviewProduct([{ _id: 'review-1', user: 'another-user', rating: 3 }]);
+  product.reviews.id = (id) => product.reviews.find((review) => review._id === id);
+  product.reviews.pull = (id) => {
+    product.reviews = product.reviews.filter((review) => review._id !== id);
+  };
+
+  await withOverrides(mongoose, {
+    startSession: async () => session,
+  }, async () => withOverrides(Product, {
+    findById: () => ({ session: async () => product }),
+  }, async () => {
+    await assert.rejects(
+      invokeRequestHandler(productController.deleteReview, {
+        params: { id: 'product-1', rid: 'review-1' },
+        user: { _id: userId, role: 'customer' },
+      }),
+      (error) => error.statusCode === 403
+    );
+  }));
+
+  let savedSession;
+  const adminProduct = makeReviewProduct([{ _id: 'review-2', user: 'another-user', rating: 3 }]);
+  adminProduct.reviews.id = (id) => adminProduct.reviews.find((review) => review._id === id);
+  adminProduct.reviews.pull = (id) => {
+    adminProduct.reviews = adminProduct.reviews.filter((review) => review._id !== id);
+  };
+  adminProduct.save = async ({ session: saveSession }) => {
+    savedSession = saveSession;
+  };
+  await withOverrides(mongoose, {
+    startSession: async () => session,
+  }, async () => withOverrides(Product, {
+    findById: () => ({ session: async () => adminProduct }),
+  }, async () => {
+    const result = await invokeRequestHandler(productController.deleteReview, {
+      params: { id: 'product-1', rid: 'review-2' },
+      user: { _id: userId, role: 'admin' },
+    });
+    assert.equal(result.res.statusCode, 200);
+    assert.equal(adminProduct.averageRating, 0);
+    assert.equal(adminProduct.numReviews, 0);
+    assert.equal(savedSession, session);
+  }));
+
+  const newestFirst = [
+    { _id: 'new', createdAt: new Date('2026-01-02') },
+    { _id: 'old', createdAt: new Date('2026-01-01') },
+  ];
+  let populatedFields;
+  await withOverrides(Product, {
+    findOne: (filter) => {
+      assert.deepEqual(filter, { _id: 'product-1', isActive: true });
+      return {
+        select() {
+          return this;
+        },
+        populate(path, fields) {
+          populatedFields = { path, fields };
+          return Promise.resolve({
+            reviews: [...newestFirst].reverse(),
+            averageRating: 4,
+            numReviews: 2,
+          });
+        },
+      };
+    },
+  }, async () => {
+    const result = await invokeRequestHandler(productController.getProductReviews, {
+      params: { id: 'product-1' },
+    });
+    assert.equal(result.res.statusCode, 200);
+    assert.deepEqual(result.res.body.reviews.map((review) => review._id), ['new', 'old']);
+    assert.deepEqual(populatedFields, { path: 'reviews.user', fields: 'username avatar' });
   });
 });
 
 test('routes load and expose the protected profile and auth endpoints', () => {
   const userRouter = require('../routes/user.routes');
+  const productRouter = require('../routes/product.routes');
+  const orderRouter = require('../routes/order.routes');
   const authRouter = require('../routes/auth.routes');
   const userPaths = userRouter.stack
     .filter((layer) => layer.route)
@@ -755,6 +1175,10 @@ test('routes load and expose the protected profile and auth endpoints', () => {
   const authPaths = authRouter.stack
     .filter((layer) => layer.route)
     .map((layer) => layer.route.path);
+  const orderRoutes = orderRouter.stack.filter((layer) => layer.route);
+  const orderPaths = orderRoutes.map((layer) => layer.route.path);
+  const productRoutes = productRouter.stack.filter((layer) => layer.route);
+  const productPaths = productRoutes.map((layer) => layer.route.path);
 
   assert.ok(userPaths.includes('/profile'));
   assert.ok(userPaths.includes('/change-password'));
@@ -767,13 +1191,46 @@ test('routes load and expose the protected profile and auth endpoints', () => {
   );
   assert.ok(changePasswordRoute.route.stack.some((layer) => layer.handle === protect));
   assert.ok(userPaths.indexOf('/profile') < userPaths.indexOf('/:id/role'));
+  assert.ok(orderPaths.includes('/my'));
+  assert.ok(orderPaths.includes('/my/:id'));
+  assert.ok(orderPaths.includes('/my/:id/cancel'));
+  const dynamicOrderPathIndex = orderPaths.indexOf('/:id');
+  if (dynamicOrderPathIndex !== -1) {
+    assert.ok(orderPaths.indexOf('/my') < dynamicOrderPathIndex);
+  }
+  for (const path of ['/my', '/my/:id', '/my/:id/cancel']) {
+    const route = orderRoutes.find((layer) => layer.route.path === path);
+    assert.ok(route.route.stack.some((layer) => layer.handle === protect));
+  }
+  assert.ok(productPaths.includes('/search'));
+  assert.ok(productPaths.includes('/:id/reviews'));
+  assert.ok(productPaths.includes('/:id/reviews/:rid'));
+  assert.ok(productPaths.indexOf('/search') < productPaths.indexOf('/:id/reviews'));
+  assert.ok(productPaths.indexOf('/search') < productPaths.indexOf('/:id'));
+  for (const path of ['/:id/reviews', '/:id/reviews/:rid']) {
+    const route = productRoutes.find((layer) => layer.route.path === path);
+    if (path.includes('rid')) assert.ok(route.route.stack.some((layer) => layer.handle === protect));
+  }
+  const addReviewRoute = productRoutes.find(
+    (layer) => layer.route.path === '/:id/reviews' && layer.route.methods.post
+  );
+  assert.ok(addReviewRoute.route.stack.some((layer) => layer.handle === protect));
   assert.ok(authPaths.includes('/register/send-otp'));
   assert.ok(authPaths.includes('/verify-otp'));
   assert.ok(authPaths.includes('/me'));
 });
 
 async function invokeController(controller, body, user) {
-  const req = createRequest({ body, user });
+  return invokeRequestHandler(controller, { body, user });
+}
+
+async function invokeRequestHandler(controller, {
+  body = {},
+  params = {},
+  query = {},
+  user,
+} = {}) {
+  const req = { body, params, query, user };
   const res = createResponse();
   let nextError;
   await controller(req, res, (error) => {
@@ -781,6 +1238,42 @@ async function invokeController(controller, body, user) {
   });
   if (nextError) throw nextError;
   return { req, res };
+}
+
+function loadOrderController(sendOrderStatusEmail) {
+  const controllerPath = require.resolve('../controllers/order.controller');
+  const emailModulePath = require.resolve('../utils/sendEmail');
+  const originalControllerModule = require.cache[controllerPath];
+  const originalEmailModule = require.cache[emailModulePath];
+
+  require.cache[emailModulePath] = {
+    id: emailModulePath,
+    filename: emailModulePath,
+    loaded: true,
+    exports: { sendOrderStatusEmail },
+  };
+  delete require.cache[controllerPath];
+
+  const controller = require('../controllers/order.controller');
+
+  if (originalEmailModule) require.cache[emailModulePath] = originalEmailModule;
+  else delete require.cache[emailModulePath];
+  if (originalControllerModule) require.cache[controllerPath] = originalControllerModule;
+  else delete require.cache[controllerPath];
+
+  return controller;
+}
+
+function makeReviewProduct(reviews = []) {
+  return {
+    reviews: [...reviews],
+    averageRating: 0,
+    numReviews: 0,
+    calcAverageRating() {
+      Product.schema.methods.calcAverageRating.call(this);
+    },
+    save: async () => {},
+  };
 }
 
 async function withAuthEmail(run) {

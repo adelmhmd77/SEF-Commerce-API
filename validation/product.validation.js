@@ -56,6 +56,37 @@ const updateProductSchema = Joi.object({
     "any.invalid": "deleteImages must be a valid JSON array of strings",
   });
 
-module.exports = {
-  updateProductSchema,
-};
+  const SEARCH_SORT_VALUES = [
+    "newest",
+    "oldest",
+    "price_asc",
+    "price_desc",
+    "rating",
+    "name",
+  ];
+
+  const reviewSchema = Joi.object({
+    rating: Joi.number().integer().min(1).max(5).required(),
+    comment: Joi.string().trim().max(500).allow("").optional(),
+  });
+
+  const searchProductsQuerySchema = {
+    query: Joi.object({
+      q: Joi.string().trim().max(100).empty(""),
+      category: Joi.string().trim().lowercase().empty(""),
+      subcategory: Joi.string().trim().lowercase().empty(""),
+      brand: Joi.string().trim().empty(""),
+      tags: Joi.string().trim().empty(""),
+      minPrice: Joi.number().min(0).empty(""),
+      maxPrice: Joi.number().min(0).empty(""),
+      sort: Joi.string().valid(...SEARCH_SORT_VALUES).empty(""),
+      page: Joi.number().integer().min(1).default(1).empty(""),
+      limit: Joi.number().integer().min(1).max(100).default(10).empty(""),
+    }),
+  };
+
+  module.exports = {
+    updateProductSchema,
+    reviewSchema,
+    searchProductsQuerySchema,
+  };

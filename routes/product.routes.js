@@ -7,14 +7,51 @@ const { adminOnly } = require("../middleware/role.middleware");
 const {
   updateProduct,
   deleteProduct,
+  searchProducts,
+  addReview,
+  deleteReview,
+  getProductReviews,
 } = require("../controllers/product.controller");
 
-const { updateProductSchema } = require("../validation/product.validation");
+const {
+  updateProductSchema,
+  reviewSchema,
+  searchProductsQuerySchema,
+} = require("../validation/product.validation");
 
 const Joi = require("joi");
 const validate = require("../middleware/validate");
 
 const upload = require("../middleware/upload.middleware");
+
+// Task 2: /search goes above /:id.
+router.get("/search", validate(searchProductsQuerySchema), searchProducts);
+
+const productIdParams = Joi.object({
+  id: Joi.string().hex().length(24).required(),
+});
+const reviewIdParams = productIdParams.keys({
+  rid: Joi.string().hex().length(24).required(),
+});
+
+router.get(
+  "/:id/reviews",
+  validate({ params: productIdParams }),
+  getProductReviews,
+);
+router.post(
+  "/:id/reviews",
+  protect,
+  validate({ params: productIdParams }),
+  validate(reviewSchema),
+  addReview,
+);
+router.delete(
+  "/:id/reviews/:rid",
+  protect,
+  validate({ params: reviewIdParams }),
+  deleteReview,
+);
 
 // Update Product
 router.put(
