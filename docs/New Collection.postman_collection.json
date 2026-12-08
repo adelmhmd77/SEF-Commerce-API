@@ -14,13 +14,13 @@
           "name": "Auth",
           "item": [
             {
-              "name": "send-otp",
+              "name": "Register - send OTP",
               "request": {
                 "method": "POST",
                 "header": [],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\r\n  \"username\": \"john_doe\",\r\n  \"email\": \"john@example.com\",\r\n  \"password\": \"mypassword123\",\r\n  \"phone\": \"+201234567890\"\r\n}",
+                  "raw": "{\n  \"username\": \"sample_user\",\n  \"email\": \"user@example.com\",\n  \"password\": \"<choose-a-password>\",\n  \"phone\": \"+201234567890\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -28,27 +28,80 @@
                   }
                 },
                 "url": {
-                  "raw": "{{baseUrl}}/auth/register/send-otp",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "auth",
-                    "register",
-                    "send-otp"
-                  ]
+                  "raw": "{{baseUrl}}/auth/register/send-otp"
                 }
               },
-              "response": []
+              "response": [
+                {
+                  "name": "200 Success",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"username\": \"sample_user\",\n  \"email\": \"user@example.com\",\n  \"password\": \"<choose-a-password>\",\n  \"phone\": \"+201234567890\"\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/auth/register/send-otp"
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"message\": \"OTP sent to your email\"\n}"
+                },
+                {
+                  "name": "409 Error",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"username\": \"sample_user\",\n  \"email\": \"user@example.com\",\n  \"password\": \"<choose-a-password>\",\n  \"phone\": \"+201234567890\"\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/auth/register/send-otp"
+                    }
+                  },
+                  "status": "Conflict",
+                  "code": 409,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"message\": \"Email is already registered\"\n}"
+                }
+              ]
             },
             {
-              "name": "verify-otp",
+              "name": "Register - verify OTP",
               "request": {
                 "method": "POST",
                 "header": [],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\r\n  \"email\": \"john@example.com\",\r\n  \"otp\": \"123456\"\r\n}",
+                  "raw": "{\n  \"email\": \"user@example.com\",\n  \"otp\": \"<six-digit-code-from-email>\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -56,27 +109,80 @@
                   }
                 },
                 "url": {
-                  "raw": "{{baseUrl}}/auth/register/verify-otp",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "auth",
-                    "register",
-                    "verify-otp"
-                  ]
+                  "raw": "{{baseUrl}}/auth/register/verify-otp"
                 }
               },
-              "response": []
+              "response": [
+                {
+                  "name": "201 Success",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"email\": \"user@example.com\",\n  \"otp\": \"<six-digit-code-from-email>\"\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/auth/register/verify-otp"
+                    }
+                  },
+                  "status": "Created",
+                  "code": 201,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"message\": \"Account created successfully\",\n  \"user\": {\n    \"_id\": \"<user-id>\",\n    \"username\": \"sample_user\",\n    \"email\": \"user@example.com\",\n    \"phone\": \"+201234567890\",\n    \"role\": \"customer\",\n    \"isVerified\": true\n  }\n}"
+                },
+                {
+                  "name": "400 Error",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"email\": \"user@example.com\",\n  \"otp\": \"<six-digit-code-from-email>\"\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/auth/register/verify-otp"
+                    }
+                  },
+                  "status": "Bad Request",
+                  "code": 400,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"message\": \"Invalid or expired OTP\"\n}"
+                }
+              ]
             },
             {
-              "name": "login",
+              "name": "Login",
               "request": {
                 "method": "POST",
                 "header": [],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\r\n  \"email\": \"john@example.com\",\r\n  \"password\": \"mypassword123\"\r\n}",
+                  "raw": "{\n  \"email\": \"user@example.com\",\n  \"password\": \"<account-password>\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -84,26 +190,178 @@
                   }
                 },
                 "url": {
-                  "raw": "{{baseUrl}}/auth/login",
-                  "host": [
-                    "{{baseUrl}}"
+                  "raw": "{{baseUrl}}/auth/login"
+                }
+              },
+              "response": [
+                {
+                  "name": "200 Success",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"email\": \"user@example.com\",\n  \"password\": \"<account-password>\"\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/auth/login"
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
                   ],
-                  "path": [
-                    "auth",
-                    "login"
+                  "cookie": [],
+                  "body": "{\n  \"token\": \"<JWT returned by login>\",\n  \"user\": {\n    \"_id\": \"<user-id>\",\n    \"username\": \"sample_user\",\n    \"email\": \"user@example.com\",\n    \"role\": \"customer\",\n    \"isVerified\": true\n  }\n}"
+                },
+                {
+                  "name": "401 Error",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"email\": \"user@example.com\",\n  \"password\": \"<account-password>\"\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/auth/login"
+                    }
+                  },
+                  "status": "Unauthorized",
+                  "code": 401,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": false,\n  \"message\": \"Invalid email or password\"\n}"
+                }
+              ],
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "if (pm.response.code === 200) {",
+                      "  const responseBody = pm.response.json();",
+                      "  if (responseBody.token) pm.collectionVariables.set('token', responseBody.token);",
+                      "}"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Logout",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/auth/logout"
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
                   ]
                 }
               },
-              "response": []
+              "response": [
+                {
+                  "name": "200 Success",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [],
+                    "url": {
+                      "raw": "{{baseUrl}}/auth/logout"
+                    },
+                    "auth": {
+                      "type": "bearer",
+                      "bearer": [
+                        {
+                          "key": "token",
+                          "value": "{{token}}",
+                          "type": "string"
+                        }
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": true,\n  \"message\": \"Logged out successfully\"\n}"
+                },
+                {
+                  "name": "401 Error",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [],
+                    "url": {
+                      "raw": "{{baseUrl}}/auth/logout"
+                    },
+                    "auth": {
+                      "type": "bearer",
+                      "bearer": [
+                        {
+                          "key": "token",
+                          "value": "{{token}}",
+                          "type": "string"
+                        }
+                      ]
+                    }
+                  },
+                  "status": "Unauthorized",
+                  "code": 401,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": false,\n  \"message\": \"Not authorized, no token\"\n}"
+                }
+              ]
             },
             {
-              "name": "logout",
+              "name": "Forgot password - send OTP",
               "request": {
                 "method": "POST",
                 "header": [],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\r\n  \"success\": true,\r\n  \"message\": \"string\"\r\n}",
+                  "raw": "{\n  \"email\": \"user@example.com\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -111,26 +369,80 @@
                   }
                 },
                 "url": {
-                  "raw": "{{baseUrl}}/auth/logout",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "auth",
-                    "logout"
-                  ]
+                  "raw": "{{baseUrl}}/auth/forgot-password/send-otp"
                 }
               },
-              "response": []
+              "response": [
+                {
+                  "name": "200 Success",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"email\": \"user@example.com\"\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/auth/forgot-password/send-otp"
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"message\": \"If this email is registered, an OTP has been sent\"\n}"
+                },
+                {
+                  "name": "400 Error",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"email\": \"user@example.com\"\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/auth/forgot-password/send-otp"
+                    }
+                  },
+                  "status": "Bad Request",
+                  "code": 400,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": false,\n  \"message\": \"\\\"email\\\" must be a valid email\"\n}"
+                }
+              ]
             },
             {
-              "name": "forgot-password-send-otp",
+              "name": "Forgot password - verify OTP",
               "request": {
                 "method": "POST",
                 "header": [],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\r\n  \"email\": \"john@example.com\"\r\n}",
+                  "raw": "{\n  \"email\": \"user@example.com\",\n  \"otp\": \"<six-digit-code-from-email>\",\n  \"newPassword\": \"<new-password-at-least-8-characters>\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -138,127 +450,155 @@
                   }
                 },
                 "url": {
-                  "raw": "{{baseUrl}}/auth/forgot-password/send-otp",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "auth",
-                    "forgot-password",
-                    "send-otp"
-                  ]
+                  "raw": "{{baseUrl}}/auth/forgot-password/verify-otp"
                 }
               },
-              "response": []
-            },
-            {
-              "name": "forgot-password-verify-otp",
-              "request": {
-                "method": "POST",
-                "header": [],
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\r\n  \"email\": \"john@example.com\",\r\n  \"otp\": \"654321\",\r\n  \"newPassword\": \"newsecurepassword\"\r\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
+              "response": [
+                {
+                  "name": "200 Success",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"email\": \"user@example.com\",\n  \"otp\": \"<six-digit-code-from-email>\",\n  \"newPassword\": \"<new-password-at-least-8-characters>\"\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/auth/forgot-password/verify-otp"
                     }
-                  }
-                },
-                "url": {
-                  "raw": "{{baseUrl}}/auth/forgot-password/verify-otp",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "auth",
-                    "forgot-password",
-                    "verify-otp"
-                  ]
-                }
-              },
-              "response": []
-            },
-            {
-              "name": "me",
-              "request": {
-                "method": "POST",
-                "header": [],
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\r\n  \"success\": true,\r\n  \"user\": {\r\n    \"_id\": \"665f1a2b3c4d5e6f7a8b9c0d\",\r\n    \"username\": \"john_doe\",\r\n    \"email\": \"john@example.com\",\r\n    \"phone\": \"+201234567890\",\r\n    \"avatar\": \"string\",\r\n    \"role\": \"customer\",\r\n    \"addresses\": [\r\n      {\r\n        \"country\": \"Egypt\",\r\n        \"city\": \"Cairo\",\r\n        \"street\": \"123 Main St\",\r\n        \"building\": \"B5\",\r\n        \"postalCode\": \"11511\",\r\n        \"defaultAddress\": false\r\n      }\r\n    ],\r\n    \"isVerified\": true,\r\n    \"createdAt\": \"2026-10-26T20:35:39.279Z\",\r\n    \"updatedAt\": \"2026-10-26T20:35:39.279Z\"\r\n  }\r\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
                     }
-                  }
-                },
-                "url": {
-                  "raw": "{{baseUrl}}/auth/me",
-                  "host": [
-                    "{{baseUrl}}"
                   ],
-                  "path": [
-                    "auth",
-                    "me"
-                  ]
+                  "cookie": [],
+                  "body": "{\n  \"success\": true,\n  \"message\": \"Password reset successfully\"\n}"
+                },
+                {
+                  "name": "400 Error",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"email\": \"user@example.com\",\n  \"otp\": \"<six-digit-code-from-email>\",\n  \"newPassword\": \"<new-password-at-least-8-characters>\"\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/auth/forgot-password/verify-otp"
+                    }
+                  },
+                  "status": "Bad Request",
+                  "code": 400,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": false,\n  \"message\": \"Invalid or expired OTP\"\n}"
                 }
-              },
-              "response": []
+              ]
             },
             {
-              "name": "admin-test",
+              "name": "Get current user",
               "request": {
                 "method": "GET",
                 "header": [],
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\r\n  \"success\": false,\r\n  \"message\": \"Error message\"\r\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                },
                 "url": {
-                  "raw": "{{baseUrl}}/auth/admin-test",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "auth",
-                    "admin-test"
+                  "raw": "{{baseUrl}}/auth/me"
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
                   ]
                 }
               },
-              "response": []
-            },
-            {
-              "name": "change-role",
-              "request": {
-                "method": "GET",
-                "header": [],
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\r\n  \"success\": true,\r\n  \"message\": \"string\",\r\n  \"user\": {\r\n    \"_id\": \"665f1a2b3c4d5e6f7a8b9c0d\",\r\n    \"username\": \"john_doe\",\r\n    \"email\": \"john@example.com\",\r\n    \"phone\": \"+201234567890\",\r\n    \"avatar\": \"string\",\r\n    \"role\": \"customer\",\r\n    \"addresses\": [\r\n      {\r\n        \"country\": \"Egypt\",\r\n        \"city\": \"Cairo\",\r\n        \"street\": \"123 Main St\",\r\n        \"building\": \"B5\",\r\n        \"postalCode\": \"11511\",\r\n        \"defaultAddress\": false\r\n      }\r\n    ],\r\n    \"isVerified\": true,\r\n    \"createdAt\": \"2026-10-26T20:34:46.768Z\",\r\n    \"updatedAt\": \"2026-10-26T20:34:46.768Z\"\r\n  }\r\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
+              "response": [
+                {
+                  "name": "200 Success",
+                  "originalRequest": {
+                    "method": "GET",
+                    "header": [],
+                    "url": {
+                      "raw": "{{baseUrl}}/auth/me"
+                    },
+                    "auth": {
+                      "type": "bearer",
+                      "bearer": [
+                        {
+                          "key": "token",
+                          "value": "{{token}}",
+                          "type": "string"
+                        }
+                      ]
                     }
-                  }
-                },
-                "url": {
-                  "raw": "{{baseUrl}}/auth/change-role",
-                  "host": [
-                    "{{baseUrl}}"
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
                   ],
-                  "path": [
-                    "auth",
-                    "change-role"
-                  ]
+                  "cookie": [],
+                  "body": "{\n  \"success\": true,\n  \"user\": {\n    \"_id\": \"<user-id>\",\n    \"username\": \"sample_user\",\n    \"email\": \"user@example.com\",\n    \"role\": \"customer\",\n    \"isVerified\": true\n  }\n}"
+                },
+                {
+                  "name": "401 Error",
+                  "originalRequest": {
+                    "method": "GET",
+                    "header": [],
+                    "url": {
+                      "raw": "{{baseUrl}}/auth/me"
+                    },
+                    "auth": {
+                      "type": "bearer",
+                      "bearer": [
+                        {
+                          "key": "token",
+                          "value": "{{token}}",
+                          "type": "string"
+                        }
+                      ]
+                    }
+                  },
+                  "status": "Unauthorized",
+                  "code": 401,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": false,\n  \"message\": \"Not authorized, no token\"\n}"
                 }
-              },
-              "response": []
+              ]
             }
           ]
         },
@@ -266,94 +606,13 @@
           "name": "Users",
           "item": [
             {
-              "name": "all-users",
-              "request": {
-                "method": "GET",
-                "header": [],
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\r\n  \"success\": true,\r\n  \"count\": 0,\r\n  \"users\": [\r\n    {\r\n      \"_id\": \"665f1a2b3c4d5e6f7a8b9c0d\",\r\n      \"username\": \"john_doe\",\r\n      \"email\": \"john@example.com\",\r\n      \"phone\": \"+201234567890\",\r\n      \"avatar\": \"string\",\r\n      \"role\": \"customer\",\r\n      \"addresses\": [\r\n        {\r\n          \"country\": \"Egypt\",\r\n          \"city\": \"Cairo\",\r\n          \"street\": \"123 Main St\",\r\n          \"building\": \"B5\",\r\n          \"postalCode\": \"11511\",\r\n          \"defaultAddress\": false\r\n        }\r\n      ],\r\n      \"isVerified\": true,\r\n      \"createdAt\": \"2026-10-26T20:22:10.935Z\",\r\n      \"updatedAt\": \"2026-10-26T20:22:10.935Z\"\r\n    }\r\n  ]\r\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                },
-                "url": {
-                  "raw": "{{baseUrl}}/users/all",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "users",
-                    "all"
-                  ]
-                }
-              },
-              "response": []
-            },
-            {
-              "name": "add-user",
-              "request": {
-                "method": "POST",
-                "header": [],
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\r\n  \"success\": true,\r\n  \"message\": \"string\",\r\n  \"user\": {\r\n    \"_id\": \"665f1a2b3c4d5e6f7a8b9c0d\",\r\n    \"username\": \"john_doe\",\r\n    \"email\": \"john@example.com\",\r\n    \"phone\": \"+201234567890\",\r\n    \"avatar\": \"string\",\r\n    \"role\": \"customer\",\r\n    \"addresses\": [\r\n      {\r\n        \"country\": \"Egypt\",\r\n        \"city\": \"Cairo\",\r\n        \"street\": \"123 Main St\",\r\n        \"building\": \"B5\",\r\n        \"postalCode\": \"11511\",\r\n        \"defaultAddress\": false\r\n      }\r\n    ],\r\n    \"isVerified\": true,\r\n    \"createdAt\": \"2026-10-26T20:22:10.943Z\",\r\n    \"updatedAt\": \"2026-10-26T20:22:10.943Z\"\r\n  }\r\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                },
-                "url": {
-                  "raw": "{{baseUrl}}/users/add",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "users",
-                    "add"
-                  ]
-                }
-              },
-              "response": []
-            },
-            {
-              "name": "single-user",
-              "request": {
-                "method": "GET",
-                "header": [],
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\r\n  \"success\": true,\r\n  \"user\": {\r\n    \"_id\": \"665f1a2b3c4d5e6f7a8b9c0d\",\r\n    \"username\": \"john_doe\",\r\n    \"email\": \"john@example.com\",\r\n    \"phone\": \"+201234567890\",\r\n    \"avatar\": \"string\",\r\n    \"role\": \"customer\",\r\n    \"addresses\": [\r\n      {\r\n        \"country\": \"Egypt\",\r\n        \"city\": \"Cairo\",\r\n        \"street\": \"123 Main St\",\r\n        \"building\": \"B5\",\r\n        \"postalCode\": \"11511\",\r\n        \"defaultAddress\": false\r\n      }\r\n    ],\r\n    \"isVerified\": true,\r\n    \"createdAt\": \"2026-10-26T20:22:10.949Z\",\r\n    \"updatedAt\": \"2026-10-26T20:22:10.949Z\"\r\n  }\r\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                },
-                "url": {
-                  "raw": "{{baseUrl}}/users/{id}",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "users",
-                    "{id}"
-                  ]
-                }
-              },
-              "response": []
-            },
-            {
-              "name": "update-user",
+              "name": "Update my profile",
               "request": {
                 "method": "PATCH",
                 "header": [],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\r\n  \"success\": true,\r\n  \"message\": \"string\",\r\n  \"user\": {\r\n    \"_id\": \"665f1a2b3c4d5e6f7a8b9c0d\",\r\n    \"username\": \"john_doe\",\r\n    \"email\": \"john@example.com\",\r\n    \"phone\": \"+201234567890\",\r\n    \"avatar\": \"string\",\r\n    \"role\": \"customer\",\r\n    \"addresses\": [\r\n      {\r\n        \"country\": \"Egypt\",\r\n        \"city\": \"Cairo\",\r\n        \"street\": \"123 Main St\",\r\n        \"building\": \"B5\",\r\n        \"postalCode\": \"11511\",\r\n        \"defaultAddress\": false\r\n      }\r\n    ],\r\n    \"isVerified\": true,\r\n    \"createdAt\": \"2026-10-26T20:22:10.959Z\",\r\n    \"updatedAt\": \"2026-10-26T20:22:10.959Z\"\r\n  }\r\n}",
+                  "raw": "{\n  \"username\": \"updated_user\",\n  \"phone\": \"+201234567890\",\n  \"avatar\": \"https://example.com/avatar.png\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -361,26 +620,110 @@
                   }
                 },
                 "url": {
-                  "raw": "{{baseUrl}}/users/{id}",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "users",
-                    "{id}"
+                  "raw": "{{baseUrl}}/users/profile"
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
                   ]
                 }
               },
-              "response": []
+              "response": [
+                {
+                  "name": "200 Success",
+                  "originalRequest": {
+                    "method": "PATCH",
+                    "header": [],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"username\": \"updated_user\",\n  \"phone\": \"+201234567890\",\n  \"avatar\": \"https://example.com/avatar.png\"\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/users/profile"
+                    },
+                    "auth": {
+                      "type": "bearer",
+                      "bearer": [
+                        {
+                          "key": "token",
+                          "value": "{{token}}",
+                          "type": "string"
+                        }
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": true,\n  \"data\": {\n    \"_id\": \"<user-id>\",\n    \"username\": \"updated_user\",\n    \"email\": \"user@example.com\",\n    \"phone\": \"+201234567890\",\n    \"avatar\": \"https://example.com/avatar.png\",\n    \"role\": \"customer\"\n  }\n}"
+                },
+                {
+                  "name": "400 Error",
+                  "originalRequest": {
+                    "method": "PATCH",
+                    "header": [],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"username\": \"updated_user\",\n  \"phone\": \"+201234567890\",\n  \"avatar\": \"https://example.com/avatar.png\"\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/users/profile"
+                    },
+                    "auth": {
+                      "type": "bearer",
+                      "bearer": [
+                        {
+                          "key": "token",
+                          "value": "{{token}}",
+                          "type": "string"
+                        }
+                      ]
+                    }
+                  },
+                  "status": "Bad Request",
+                  "code": 400,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": false,\n  \"message\": \"Request body can not be empty\"\n}"
+                }
+              ]
             },
             {
-              "name": "remove-user",
+              "name": "Change my password",
               "request": {
-                "method": "DELETE",
+                "method": "PATCH",
                 "header": [],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\r\n  \"success\": true,\r\n  \"message\": \"string\"\r\n}",
+                  "raw": "{\n  \"currentPassword\": \"<current-password>\",\n  \"newPassword\": \"<new-password-at-least-8-characters>\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -388,17 +731,101 @@
                   }
                 },
                 "url": {
-                  "raw": "{{baseUrl}}/users/{id}",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "users",
-                    "{id}"
+                  "raw": "{{baseUrl}}/users/change-password"
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
                   ]
                 }
               },
-              "response": []
+              "response": [
+                {
+                  "name": "200 Success",
+                  "originalRequest": {
+                    "method": "PATCH",
+                    "header": [],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"currentPassword\": \"<current-password>\",\n  \"newPassword\": \"<new-password-at-least-8-characters>\"\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/users/change-password"
+                    },
+                    "auth": {
+                      "type": "bearer",
+                      "bearer": [
+                        {
+                          "key": "token",
+                          "value": "{{token}}",
+                          "type": "string"
+                        }
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": true,\n  \"message\": \"Password changed successfully\"\n}"
+                },
+                {
+                  "name": "400 Error",
+                  "originalRequest": {
+                    "method": "PATCH",
+                    "header": [],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"currentPassword\": \"<current-password>\",\n  \"newPassword\": \"<new-password-at-least-8-characters>\"\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/users/change-password"
+                    },
+                    "auth": {
+                      "type": "bearer",
+                      "bearer": [
+                        {
+                          "key": "token",
+                          "value": "{{token}}",
+                          "type": "string"
+                        }
+                      ]
+                    }
+                  },
+                  "status": "Bad Request",
+                  "code": 400,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": false,\n  \"message\": \"Current password is incorrect\"\n}"
+                }
+              ]
             }
           ]
         },
@@ -1265,6 +1692,10 @@
     },
     {
       "key": "token",
+      "value": ""
+    },
+    {
+      "key": "userId",
       "value": ""
     }
   ]

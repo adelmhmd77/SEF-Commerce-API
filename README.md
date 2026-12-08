@@ -15,7 +15,7 @@ The goal is to build a production-style backend from scratch and practice the to
 - **Smart cart:** stock is reserved when an item is added and returned when it is removed. Totals are computed on the fly, and coupons are supported.
 - **Wishlist:** one wishlist per user with full product details.
 - **Orders and payments:** orders are created inside a Mongoose transaction, so a failed step rolls everything back. Payment is cash or online through Stripe, with webhooks.
-- **Automated emails:** OTP, order confirmation and order status updates through Nodemailer.
+- **Automated emails:** OTP, order confirmation and order status updates through the Mailtrap Email API.
 - **Admin dashboard:** revenue, order counts, top products, daily revenue and customer totals using MongoDB aggregation pipelines.
 
 ## Tech Stack
@@ -28,11 +28,25 @@ The goal is to build a production-style backend from scratch and practice the to
 | JWT and bcryptjs | Authentication tokens and password hashing |
 | Cloudinary and Multer | Image storage and file uploads |
 | Stripe | Online payments and webhooks |
-| Nodemailer | Transactional emails |
+| Mailtrap SDK | Transactional email delivery |
 | Joi | Request validation |
 | Slugify | URL-friendly product slugs |
 | dotenv, cors, cookie-parser, morgan | Configuration, CORS, cookies and request logging |
 | Vercel | Deployment |
+
+## Mailtrap Email Sending
+
+The application sends email through the Mailtrap Email API using the `mailtrap` Node.js SDK. Configure these values in the local `.env` file or deployment environment:
+
+- `MAILTRAP_API_TOKEN`: API token from Mailtrap.
+- `MAILTRAP_SENDER_EMAIL`: sender address on a verified Mailtrap sending domain.
+- `MAILTRAP_SENDER_NAME`: optional display name; defaults to `SEF Commerce`.
+
+The token shared during setup must be revoked and replaced before use. Do not commit credentials or paste them into source files. Live delivery requires a verified sending domain; check Mailtrap's [Email Logs](https://mailtrap.io/sending/email_logs) to troubleshoot accepted or rejected messages.
+
+## Authentication Flow
+
+Register by requesting an email OTP, then verify the code to create the account. Log in to receive a JWT and include it in the Authorization header for protected routes. Forgot-password requests use a separate email OTP; verify it with a new password to complete the reset. The current-user and profile routes require authentication.
 
 ## Architecture
 

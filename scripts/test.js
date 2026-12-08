@@ -2,7 +2,6 @@ const assert = require('node:assert/strict');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const mongoose = require('mongoose');
-const nodemailer = require('nodemailer');
 
 const User = require('../models/User.model');
 const OTP = require('../models/OTP.model');
@@ -38,7 +37,10 @@ const requestApi = async (path, options) => {
     );
   }
 
-  const body = await response.json();
+  const contentType = response.headers.get('content-type') || '';
+  const body = contentType.includes('json')
+    ? await response.json()
+    : await response.text();
   return { response, body };
 };
 
@@ -88,6 +90,52 @@ const withOverrides = async (target, overrides, run) => {
   }
 };
 
+function loadSendEmailWithMock({ onConstruct = () => {}, send }) {
+  const mailtrapPath = require.resolve('mailtrap');
+  const mailtrapConfigPath = require.resolve('../config/mailtrap');
+  const originalModules = new Map(
+    [mailtrapPath, mailtrapConfigPath, emailPath]
+      .map((path) => [path, require.cache[path]])
+  );
+  const originalMailtrapEnv = {
+    MAILTRAP_API_TOKEN: process.env.MAILTRAP_API_TOKEN,
+    MAILTRAP_SENDER_EMAIL: process.env.MAILTRAP_SENDER_EMAIL,
+    MAILTRAP_SENDER_NAME: process.env.MAILTRAP_SENDER_NAME,
+  };
+
+  process.env.MAILTRAP_API_TOKEN = 'test-mailtrap-token';
+  process.env.MAILTRAP_SENDER_EMAIL = 'sender@example.test';
+  process.env.MAILTRAP_SENDER_NAME = 'Test Sender';
+  require.cache[mailtrapPath] = {
+    id: mailtrapPath,
+    filename: mailtrapPath,
+    loaded: true,
+    exports: {
+      MailtrapClient: class {
+        constructor(options) {
+          onConstruct(options);
+          this.send = send;
+        }
+      },
+    },
+  };
+  delete require.cache[mailtrapConfigPath];
+  delete require.cache[emailPath];
+
+  try {
+    return require(emailPath);
+  } finally {
+    for (const [path, cachedModule] of originalModules) {
+      if (cachedModule) require.cache[path] = cachedModule;
+      else delete require.cache[path];
+    }
+    for (const [key, value] of Object.entries(originalMailtrapEnv)) {
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    }
+  }
+}
+
 const callMiddleware = async (middleware, req) => {
   const res = createResponse();
   let continued = false;
@@ -103,17 +151,19 @@ const callMiddleware = async (middleware, req) => {
 
 const originalEnv = {
   JWT_SECRET: process.env.JWT_SECRET,
-  EMAIL_HOST: process.env.EMAIL_HOST,
-  EMAIL_PORT: process.env.EMAIL_PORT,
-  EMAIL_USER: process.env.EMAIL_USER,
-  EMAIL_PASS: process.env.EMAIL_PASS,
+  MAILTRAP_API_TOKEN: process.env.MAILTRAP_API_TOKEN,
+  MAILTRAP_SENDER_EMAIL: process.env.MAILTRAP_SENDER_EMAIL,
+  MAILTRAP_SENDER_NAME: process.env.MAILTRAP_SENDER_NAME,
 };
 process.env.JWT_SECRET = 'local-test-secret';
+process.env.MAILTRAP_API_TOKEN = 'test-mailtrap-token';
+process.env.MAILTRAP_SENDER_EMAIL = 'sender@example.test';
+process.env.MAILTRAP_SENDER_NAME = 'Test Sender';
 
 test('running API responds to its health route', async () => {
   const { response, body } = await requestApi('/');
   assert.equal(response.status, 200);
-  assert.equal(body.success, true);
+  assert.match(body, /SEF Commerce API/);
 });
 
 test('running API rejects invalid auth payloads before database or email work', async () => {
@@ -205,80 +255,58 @@ test('generateOTP returns six numeric characters', () => {
   }
 });
 
-test('sendEmail uses the configured secure mode and forwards message fields', async () => {
-  const originalCreateTransport = nodemailer.createTransport;
-  const originalModule = require.cache[emailPath];
+test('sendEmail uses the configured Mailtrap sender and forwards message fields', async () => {
+  let config;
+  let message;
+  const { sendEmail } = loadSendEmailWithMock({
+    onConstruct: (options) => {
+      config = options;
+    },
+    send: async (payload) => {
+      message = payload;
+      return { success: true };
+    },
+  });
 
-  try {
-    for (const [port, secure] of [
-      ['587', false],
-      ['465', true],
-    ]) {
-      process.env.EMAIL_HOST = 'smtp.example.test';
-      process.env.EMAIL_PORT = port;
-      process.env.EMAIL_USER = 'sender@example.test';
-      process.env.EMAIL_PASS = 'test-only-password';
+  await sendEmail({
+    to: ['recipient@example.test', 'second@example.test'],
+    subject: 'Test',
+    text: 'Plain text',
+    html: '<p>Test</p>',
+  });
 
-      let config;
-      let message;
-      nodemailer.createTransport = (transportConfig) => {
-        config = transportConfig;
-        return {
-          sendMail: async (mail) => {
-            message = mail;
-            return { accepted: [mail.to] };
-          },
-        };
-      };
-      delete require.cache[emailPath];
-      const { sendEmail } = require(emailPath);
-      await sendEmail({
-        to: 'recipient@example.test',
-        subject: 'Test',
-        html: '<p>Test</p>',
-      });
-
-      assert.equal(config.host, 'smtp.example.test');
-      assert.equal(config.port, Number(port));
-      assert.equal(config.secure, secure);
-      assert.equal(message.from, 'sender@example.test');
-      assert.equal(message.to, 'recipient@example.test');
-      assert.equal(message.subject, 'Test');
-      assert.equal(message.html, '<p>Test</p>');
-    }
-  } finally {
-    nodemailer.createTransport = originalCreateTransport;
-    if (originalModule) require.cache[emailPath] = originalModule;
-    else delete require.cache[emailPath];
-  }
+  assert.deepEqual(config, { token: 'test-mailtrap-token' });
+  assert.deepEqual(message.from, {
+    email: 'sender@example.test',
+    name: 'Test Sender',
+  });
+  assert.deepEqual(message.to, [
+    { email: 'recipient@example.test' },
+    { email: 'second@example.test' },
+  ]);
+  assert.equal(message.subject, 'Test');
+  assert.equal(message.text, 'Plain text');
+  assert.equal(message.html, '<p>Test</p>');
+  assert.equal(message.category, 'SEF Commerce');
 });
 
-test('sendEmail propagates transport failures', async () => {
-  const originalCreateTransport = nodemailer.createTransport;
-  const originalModule = require.cache[emailPath];
-  const deliveryError = new Error('SMTP delivery failed');
+test('sendEmail propagates Mailtrap delivery failures', async () => {
+  const deliveryError = new Error('Mailtrap API delivery failed');
+  const { sendEmail } = loadSendEmailWithMock({
+    send: async () => {
+      throw deliveryError;
+    },
+  });
 
+  const originalConsoleError = console.error;
+  console.error = () => {};
   try {
-    process.env.EMAIL_HOST = 'smtp.example.test';
-    process.env.EMAIL_PORT = '587';
-    process.env.EMAIL_USER = 'sender@example.test';
-    process.env.EMAIL_PASS = 'test-only-password';
-    nodemailer.createTransport = () => ({
-      sendMail: async () => {
-        throw deliveryError;
-      },
-    });
-    delete require.cache[emailPath];
-    const { sendEmail } = require(emailPath);
-
     await assert.rejects(
       sendEmail({ to: 'recipient@example.test', subject: 'Test', html: '<p>Test</p>' }),
       deliveryError
     );
   } finally {
-    nodemailer.createTransport = originalCreateTransport;
-    if (originalModule) require.cache[emailPath] = originalModule;
-    else delete require.cache[emailPath];
+    console.error = originalConsoleError;
   }
 });
 
@@ -321,10 +349,12 @@ test('protect accepts a valid token and excludes the password', async () => {
   const { protect } = require('../middleware/auth.middleware');
   const user = { _id: userId, role: 'customer' };
   await withOverrides(User, {
-    findById: () => ({ select: async (fields) => {
-      assert.equal(fields, '-password');
-      return user;
-    } }),
+    findById: () => ({
+      select: async (fields) => {
+        assert.equal(fields, '-password');
+        return user;
+      }
+    }),
   }, async () => {
     const token = jwt.sign({ id: userId, role: 'customer' }, process.env.JWT_SECRET);
     const result = await callMiddleware(protect, createRequest({
@@ -428,7 +458,7 @@ test('registration rejects an existing email and removes OTP if email sending fa
   }, async () => {
     let otpCreated = false;
     await withOverrides(OTP, {
-      deleteMany: async () => {},
+      deleteMany: async () => { },
       create: async () => {
         otpCreated = true;
         return { _id: 'should-not-exist' };
@@ -448,18 +478,20 @@ test('registration rejects an existing email and removes OTP if email sending fa
     let deletedId;
     let nextError;
     await withOverrides(OTP, {
-      deleteMany: async () => {},
+      deleteMany: async () => { },
       create: async () => ({ _id: 'otp-failed-email' }),
       deleteOne: async ({ _id }) => {
         deletedId = _id;
       },
     }, async () => withAuthEmail(async (controller) => {
       await controller.sendRegisterOTP(
-        createRequest({ body: {
-          email: 'test@example.com',
-          username: 'Test User',
-          password: 'password123',
-        } }),
+        createRequest({
+          body: {
+            email: 'test@example.com',
+            username: 'Test User',
+            password: 'password123',
+          }
+        }),
         createResponse(),
         (error) => { nextError = error; }
       );
@@ -526,7 +558,7 @@ test('OTP verification rejects missing, expired, and incorrect codes', async () 
   for (const [otpDocument, code] of cases) {
     await withOverrides(OTP, {
       findOne: async () => otpDocument,
-      deleteOne: async () => {},
+      deleteOne: async () => { },
     }, async () => {
       const result = await invokeController(authController.verifyRegisterOTP, {
         email: 'test@example.com',
@@ -595,13 +627,13 @@ test('forgot-password OTP response does not disclose whether email exists', asyn
     await withOverrides(User, {
       findOne: async () => user,
     }, async () => withOverrides(OTP, {
-      deleteMany: async () => {},
+      deleteMany: async () => { },
       create: async (document) => {
         assert.equal(typeof document.otp, 'string');
         assert.notEqual(document.otp, generatedOtp);
         return { _id: 'forgot-otp' };
       },
-      deleteOne: async () => {},
+      deleteOne: async () => { },
     }, async () => {
       sentEmail = undefined;
       const result = await invokeController(authController.forgotPasswordSendOtp, {
@@ -780,7 +812,7 @@ test('change-password validates input and handles incorrect, repeated, and succe
 });
 
 test('customer order list filters to the owner, status, and newest-first pagination', async () => {
-  const orderController = loadOrderController(async () => {});
+  const orderController = loadOrderController(async () => { });
   const orders = [{ _id: 'order-1' }];
   const calls = {};
   const query = {
@@ -825,7 +857,7 @@ test('customer order list filters to the owner, status, and newest-first paginat
 });
 
 test('customer order detail returns 404 for another owner and 400 for invalid ids', async () => {
-  const orderController = loadOrderController(async () => {});
+  const orderController = loadOrderController(async () => { });
   await withOverrides(Order, {
     findOne: (filter) => ({
       lean: async () => {
@@ -864,7 +896,7 @@ test('customer cancellation restores stock and commits status before sending ema
       await callback();
       committed = true;
     },
-    endSession: async () => {},
+    endSession: async () => { },
   };
   const order = {
     user: userId,
@@ -923,9 +955,9 @@ test('customer cancellation restores stock and commits status before sending ema
 test('customer cannot cancel an order outside pending or confirmed status', async () => {
   const session = {
     withTransaction: async (callback) => callback(),
-    endSession: async () => {},
+    endSession: async () => { },
   };
-  const orderController = loadOrderController(async () => {});
+  const orderController = loadOrderController(async () => { });
   const order = {
     status: 'shipped',
     items: [{ product: 'product-1', quantity: 1 }],
@@ -1028,7 +1060,7 @@ test('adding a product review recalculates and saves the rating within a transac
   const productController = require('../controllers/product.controller');
   const session = {
     withTransaction: async (callback) => callback(),
-    endSession: async () => {},
+    endSession: async () => { },
   };
   const product = makeReviewProduct();
   let savedSession;
@@ -1061,7 +1093,7 @@ test('duplicate product reviews return 400 without saving', async () => {
   const productController = require('../controllers/product.controller');
   const session = {
     withTransaction: async (callback) => callback(),
-    endSession: async () => {},
+    endSession: async () => { },
   };
   const product = makeReviewProduct([{ user: userId, rating: 4 }]);
 
@@ -1086,7 +1118,7 @@ test('review owner restrictions and product review listing are enforced', async 
   const productController = require('../controllers/product.controller');
   const session = {
     withTransaction: async (callback) => callback(),
-    endSession: async () => {},
+    endSession: async () => { },
   };
   const product = makeReviewProduct([{ _id: 'review-1', user: 'another-user', rating: 3 }]);
   product.reviews.id = (id) => product.reviews.find((review) => review._id === id);
@@ -1272,7 +1304,7 @@ function makeReviewProduct(reviews = []) {
     calcAverageRating() {
       Product.schema.methods.calcAverageRating.call(this);
     },
-    save: async () => {},
+    save: async () => { },
   };
 }
 
