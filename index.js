@@ -1,8 +1,7 @@
-
 require('dotenv').config(); // must be first
 
-const dns = require("node:dns");
-dns.setServers(["1.1.1.1", "8.8.8.8", "8.8.4.4"]);
+const dns = require('node:dns');
+dns.setServers(['1.1.1.1', '8.8.8.8', '8.8.4.4']);
 
 const express = require('express');
 const cors = require('cors');
@@ -10,47 +9,121 @@ const cookieParser = require('cookie-parser');
 const morgan = require('morgan');
 
 const connectDB = require('./DB/connection');
-
 const { errorHandler, notFound } = require('./middleware/errorHandler');
 
 const app = express();
 
-// ---- Stripe webhook (Phase 4) ----
-// The webhook route needs the RAW body, so it MUST be mounted
-// BEFORE express.json() below.
 
 app.use(cors());
+
+// Stripe webhook must receive the raw body before express.json().
+app.use(
+  '/payments/webhook',
+  express.raw({ type: 'application/json' })
+);
+
+// Parse JSON requests after the Stripe webhook raw-body middleware.
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
-app.use(require("./middleware/blockOwnerRole"));
+
+app.use(require('./middleware/blockOwnerRole'));
+
 app.use('/users', require('./routes/user.routes'));
 app.use('/auth', require('./routes/auth.routes'));
+app.use('/api/auth', require('./routes/auth.routes'));
+app.use('/products', require('./routes/product.routes'));
+
+// Team page
+app.get('/team', (req, res) => {
+  res.sendFile('/run/media/adelmohammed/Programming/SEF-Commerce-API/team.html');
+});
 
 if (process.env.NODE_ENV === 'development') {
   app.use(morgan('dev'));
 }
 
-// Health route
+// Health route (API docs page)
 app.get('/', (req, res) => {
-  res.status(200).json({ success: true, message: 'SEF Commerce API is running' });
+  res.status(200).send(`<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SEF Commerce API</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 900px; margin: 2rem auto; padding: 0 1rem; color: #222; }
+  h1 { margin-bottom: .25rem; }
+  p.sub { color: #666; margin-top: 0; }
+  table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+  th, td { border: 1px solid #ddd; padding: .5rem .75rem; text-align: left; }
+  th { background: #f5f5f5; }
+  code { background: #f0f0f0; padding: 2px 6px; border-radius: 4px; }
+  .method { font-weight: 700; }
+  .GET { color: #0a7; } .POST { color: #06c; } .PATCH { color: #c60; } .DELETE { color: #c00; }
+</style>
+</head>
+<body>
+<h1>SEF Commerce API</h1>
+<p class="sub">All available endpoints</p>
+<table>
+<tr><th>Method</th><th>Route</th><th>Use</th></tr>
+<tr><td class="method GET">GET</td><td><code>http://localhost:5000/</code></td><td>Health check / this page</td></tr>
+<tr><td class="method POST">POST</td><td><code>http://localhost:5000/auth/login</code> <code>http://localhost:5000/api/auth/login</code></td><td>Login user, returns auth cookie/token</td></tr>
+<tr><td class="method POST">POST</td><td><code>http://localhost:5000/auth/register/send-otp</code></td><td>Send OTP to email for registration</td></tr>
+<tr><td class="method POST">POST</td><td><code>http://localhost:5000/auth/verify-otp</code> <code>http://localhost:5000/auth/register/verify-otp</code></td><td>Verify OTP and complete registration</td></tr>
+<tr><td class="method POST">POST</td><td><code>http://localhost:5000/auth/forgot-password/send-otp</code></td><td>Send OTP for password reset</td></tr>
+<tr><td class="method POST">POST</td><td><code>http://localhost:5000/auth/forgot-password/verify-otp</code></td><td>Verify OTP and reset password</td></tr>
+<tr><td class="method GET">GET</td><td><code>http://localhost:5000/auth/me</code> <code>http://localhost:5000/api/auth/me</code></td><td>Get current authenticated user</td></tr>
+<tr><td class="method POST">POST</td><td><code>http://localhost:5000/auth/me</code></td><td>Get current authenticated user</td></tr>
+<tr><td class="method POST">POST</td><td><code>http://localhost:5000/auth/logout</code></td><td>Logout user</td></tr>
+<tr><td class="method GET">GET</td><td><code>http://localhost:5000/auth/admin-test</code></td><td>Admin-only test route</td></tr>
+<tr><td class="method GET">GET</td><td><code>http://localhost:5000/auth/change-role</code></td><td>Change user role</td></tr>
+<tr><td class="method POST">POST</td><td><code>http://localhost:5000/auth/change-role</code></td><td>Change user role</td></tr>
+<tr><td class="method PATCH">PATCH</td><td><code>http://localhost:5000/users/profile</code></td><td>Update own profile (protected)</td></tr>
+<tr><td class="method PATCH">PATCH</td><td><code>http://localhost:5000/users/:id/role</code></td><td>Update a user's role (owner account)</td></tr>
+<tr><td class="method DELETE">DELETE</td><td><code>http://localhost:5000/users/:id</code></td><td>Delete a user (owner account)</td></tr>
+<tr><td class="method GET">GET</td><td><code>http://localhost:5000/api/wishlists/my</code></td><td>Get logged-in user's wishlist</td></tr>
+<tr><td class="method POST">POST</td><td><code>http://localhost:5000/api/wishlists/add/:productId</code></td><td>Add product to wishlist</td></tr>
+<tr><td class="method DELETE">DELETE</td><td><code>http://localhost:5000/api/wishlists/remove/:productId</code></td><td>Remove product from wishlist</td></tr>
+<tr><td class="method DELETE">DELETE</td><td><code>http://localhost:5000/api/wishlists/clear</code></td><td>Clear entire wishlist</td></tr>
+<tr><td class="method POST">POST</td><td><code>http://localhost:5000/api/orders</code></td><td>Create order from cart (protected)</td></tr>
+<tr><td class="method POST">POST</td><td><code>http://localhost:5000/payments/create-intent</code></td><td>Create Stripe PaymentIntent (protected)</td></tr>
+<tr><td class="method POST">POST</td><td><code>http://localhost:5000/payments/webhook</code></td><td>Stripe webhook (no auth)</td></tr>
+<tr><td class="method GET">GET</td><td><code>http://localhost:5000/admin/orders</code></td><td>List orders with filters (admin)</td></tr>
+<tr><td class="method GET">GET</td><td><code>http://localhost:5000/admin/orders/:id</code></td><td>Get order details (admin)</td></tr>
+<tr><td class="method PATCH">PATCH</td><td><code>http://localhost:5000/admin/orders/:id/status</code></td><td>Update order status (admin)</td></tr>
+<tr><td class="method GET">GET</td><td><code>http://localhost:5000/admin/carts</code></td><td>List carts with items (admin)</td></tr>
+<tr><td class="method GET">GET</td><td><code>http://localhost:5000/admin/wishlists</code></td><td>List wishlists (admin)</td></tr>
+<tr><td class="method GET">GET</td><td><code>http://localhost:5000/admin/wishlists/stats</code></td><td>Top 10 wishlisted products (admin)</td></tr>
+<tr><td class="method GET">GET</td><td><code>http://localhost:5000/admin/dashboard</code></td><td>Admin dashboard stats (admin)</td></tr>
+</table>
+</body>
+</html>`);
 });
 
-// ==================== MOUNT ROUTES HERE ====================
-// Example: app.use('/api/auth', require('./routes/auth.routes'));
-// ===========================================================
-app.use('/api/v1/auth', require('./routes/auth.routes'));
+app.use('/api/auth', require('./routes/auth.routes'));
+app.use('/api/carts', require('./routes/cart.routes'));
+app.use('/api/wishlists', require('./routes/wishlist.routes'));
+app.use('/api/orders', require('./routes/order.routes'));
+app.use('/payments', require('./routes/payment.routes'));
+app.use('/admin', require('./routes/admin.routes'));
+app.use('/api/', require('./routes/auth.routes'));
 
 app.use(notFound);      // 404 handler
 app.use(errorHandler);  // must be last
-
+  
 const PORT = process.env.PORT || 5000;
 
 const start = async () => {
   await connectDB();
-  app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+
+  app.listen(PORT, () => {
+    console.log(`Server running on port ${PORT}`);
+  });
 };
 
 start();
 
-module.exports = app; // useful for Vercel / testing
+
+module.exports = app; // useful for Vercel / testing 
