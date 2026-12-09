@@ -85,11 +85,7 @@ npm install
 
 Create a `.env` file in the project root:
 
-```bash
-cp .env.example .env
-```
-
-Then edit `.env` with your own values. See the [Environment Variables](#environment-variables) section below.
+Add your own values to the `.env` file. See the [Environment Variables](#environment-variables) section below.
 
 ### 4. Configure MongoDB
 

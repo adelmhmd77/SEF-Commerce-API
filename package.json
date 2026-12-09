@@ -4,7 +4,6 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "node scripts/test.js",
     "start": "node index.js",
     "dev": "nodemon index.js"
   },
