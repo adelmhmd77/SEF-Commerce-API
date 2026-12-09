@@ -32,8 +32,12 @@ app.use(require('./middleware/blockOwnerRole'));
 app.use('/users', require('./routes/user.routes'));
 app.use('/auth', require('./routes/auth.routes'));
 app.use('/api/auth', require('./routes/auth.routes'));
-app.use('/products' , require("./routes/product.routes"));
+<<<<<<< HEAD
+// app.use('/products' , require("./routes/product.routes"));
 app.use('/admin' , require("./routes/admin.routes"));
+=======
+app.use('/products', require('./routes/product.routes'));
+>>>>>>> origin/dev
 
 // Team page
 app.get('/team', (req, res) => {
