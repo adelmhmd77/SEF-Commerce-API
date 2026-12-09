@@ -1,0 +1,10 @@
+Task: Replace the team carousel with a grid layout.
+
+Done:
+- Replaced the horizontal carousel and scroll controls with a responsive card grid.
+- Preserved photos only for Adel, Ahmed, and Safaa; the other members retain initials-based artwork.
+- Kept profile names, roles, and social links visible in each card.
+- Verified the page layout in the browser, JavaScript syntax, diff formatting, and npm test (32/32 passed).
+
+Missing:
+- No remaining implementation blockers.

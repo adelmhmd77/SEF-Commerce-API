@@ -1,0 +1,9 @@
+Task: Match the team section to the provided horizontal team-gallery reference and show portraits only for Adel, Ahmed, and Safaa.
+
+Done:
+- Replaced the staggered collage with a horizontal, scroll-snapping gallery and previous/next controls.
+- Kept portraits limited to Adel Mohammed, Ahmed Nagah, and Safaa Ahmed; the other seven profiles use initials and abstract color treatments, not photos or remote avatar fallbacks.
+- Verified the three portrait images load, the carousel overflows at mobile widths, JavaScript and diff checks pass, and npm test passes (32/32).
+
+Missing:
+- No remaining implementation blockers.

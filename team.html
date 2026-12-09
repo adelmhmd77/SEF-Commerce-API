@@ -18,11 +18,11 @@
 <div class="container">
   <header class="page-hero">
     <p class="eyebrow">The people behind the build</p>
-    <h1>Our Team</h1>
-    <p class="subtitle">A team of builders shaping the SEF Commerce API together through the SEF Academy training program.</p>
+    <h1>Meet our team</h1>
+    <p class="subtitle">Different minds, one shared build. Get to know the people bringing SEF Commerce to life.</p>
   </header>
 
-  <div class="team-grid" id="teamGrid"></div>
+  <section class="team-grid" id="teamGrid" aria-label="SEF Commerce project team"></section>
 
 </div>
 <footer class="site-footer"><p>SEF Commerce API · Built with Node.js, Express & MongoDB · SEF Academy 2026</p></footer>
@@ -162,8 +162,8 @@ const icons = {
 
 const grid = document.getElementById('teamGrid');
 team.forEach(member => {
-  const card = document.createElement('div');
-  card.className = 'card';
+  const card = document.createElement('article');
+  card.className = `team-tile${member.img ? ' has-photo' : ' no-photo'}`;
   const links = [];
   if (member.website) links.push({href: member.website, icon: icons.website, title: 'Website'});
   if (member.github) links.push({href: member.github, icon: icons.github, title: 'GitHub'});
@@ -171,15 +171,22 @@ team.forEach(member => {
   if (member.instagram) links.push({href: member.instagram, icon: icons.instagram, title: 'Instagram'});
   if (member.facebook) links.push({href: member.facebook, icon: icons.facebook, title: 'Facebook'});
   if (member.whatsapp) links.push({href: member.whatsapp, icon: icons.whatsapp, title: 'WhatsApp'});
-  
+  const initials = member.name.split(/\s+/).map(part => part[0]).join('');
+
   card.innerHTML = `
-    <img src="${member.img}" alt="${member.name}" class="avatar" onerror="this.src='https://ui-avatars.com/api/?name=${encodeURIComponent(member.name)}&background=667eea&color=fff'">
-    <div class="name">${member.name}</div>
-    <div class="role">${member.role}</div>
-    <div class="links">
-      ${links.map(l => `<a href="${l.href}" target="_blank" rel="noopener noreferrer" class="link" title="${l.title}">${l.icon}</a>`).join('')}
+    ${member.img
+      ? `<img src="${member.img}" alt="${member.name}" class="team-photo" loading="lazy" onerror="this.hidden=true;this.parentElement.classList.remove('has-photo');this.parentElement.classList.add('no-photo')">`
+      : ''}
+    <div class="team-initials" aria-hidden="true">${initials}</div>
+    <div class="team-overlay">
+      <div class="team-copy">
+        <p class="team-role">${member.role}</p>
+        <h2 class="team-name">${member.name}</h2>
+      </div>
+      <div class="team-links">
+        ${links.map(l => `<a href="${l.href}" target="_blank" rel="noopener noreferrer" class="team-link" aria-label="${l.title} for ${member.name}" title="${l.title}">${l.icon}</a>`).join('')}
+      </div>
     </div>
-    <span class="badge">SEF Academy</span>
   `;
   grid.appendChild(card);
 });
