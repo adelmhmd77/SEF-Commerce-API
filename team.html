@@ -4,87 +4,28 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>SEF Commerce API - Team</title>
-<style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    font-family: system-ui, -apple-system, sans-serif;
-    background: #f8f9fa;
-    color: #222;
-    line-height: 1.6;
-  }
-  .container { max-width: 1100px; margin: 0 auto; padding: 3rem 1.5rem; }
-  header { text-align: center; margin-bottom: 3rem; }
-  h1 { font-size: 2.5rem; font-weight: 700; color: #1a1a2e; margin-bottom: .5rem; }
-  .subtitle { color: #666; font-size: 1.1rem; }
-  .team-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-    gap: 1.5rem;
-  }
-  .card {
-    background: #fff;
-    border-radius: 16px;
-    padding: 1.5rem;
-    box-shadow: 0 4px 20px rgba(0,0,0,.06);
-    transition: transform .2s, box-shadow .2s;
-    text-align: center;
-  }
-  .card:hover { transform: translateY(-4px); box-shadow: 0 8px 30px rgba(0,0,0,.1); }
-  .avatar {
-    width: 100px;
-    height: 100px;
-    border-radius: 50%;
-    object-fit: cover;
-    border: 3px solid #eef;
-    margin-bottom: 1rem;
-  }
-  .name { font-size: 1.25rem; font-weight: 600; color: #1a1a2e; margin-bottom: .25rem; }
-  .role { color: #667eea; font-weight: 500; font-size: .9rem; margin-bottom: 1rem; }
-  .links { display: flex; justify-content: center; gap: .75rem; flex-wrap: wrap; }
-  .link {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 40px;
-    height: 40px;
-    border-radius: 10px;
-    background: #f0f0f5;
-    color: #444;
-    text-decoration: none;
-    transition: all .2s;
-  }
-  .link:hover { background: #667eea; color: #fff; transform: scale(1.1); }
-  .link svg { width: 20px; height: 20px; }
-  .badge {
-    display: inline-block;
-    padding: .25rem .75rem;
-    border-radius: 999px;
-    font-size: .75rem;
-    font-weight: 600;
-    background: #eef;
-    color: #667eea;
-    margin-top: .75rem;
-  }
-  footer { text-align: center; margin-top: 3rem; color: #999; font-size: .9rem; }
-  @media (max-width: 600px) {
-    h1 { font-size: 2rem; }
-    .team-grid { grid-template-columns: 1fr; }
-  }
-</style>
+<link rel="stylesheet" href="theme.css" />
 </head>
 <body>
+<header class="site-header">
+  <div class="nav-inner">
+    <a class="brand" href="/" aria-label="SEF Commerce home"><span class="brand-mark">S</span><span>SEF Commerce</span></a>
+    <nav class="site-nav" aria-label="Main navigation">
+      <a href="/">Overview</a><a href="/progress">Progress</a><a href="/team" aria-current="page">Team</a><a href="/test">API Lab</a>
+    </nav>
+  </div>
+</header>
 <div class="container">
-  <header>
+  <header class="page-hero">
+    <p class="eyebrow">The people behind the build</p>
     <h1>Our Team</h1>
-    <p class="subtitle">SEF Commerce API — SEF Academy Training Program</p>
+    <p class="subtitle">A team of builders shaping the SEF Commerce API together through the SEF Academy training program.</p>
   </header>
 
   <div class="team-grid" id="teamGrid"></div>
 
-  <footer>
-    Built with Node.js, Express & MongoDB · SEF Academy 2026
-  </footer>
 </div>
+<footer class="site-footer"><p>SEF Commerce API · Built with Node.js, Express & MongoDB · SEF Academy 2026</p></footer>
 
 <script>
 const team = [
@@ -206,7 +147,7 @@ const team = [
     linkedin: "https://www.linkedin.com/in/safaa-ahmed1?utm_source=share_via&utm_content=profile&utm_medium=member_android",
     github: "https://github.com/safaaa2024",
     whatsapp: "https://wa.me/201060524376",
-    img: "",
+    img: "/safaa.jpeg",
   }
 ];
 

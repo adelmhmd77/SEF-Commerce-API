@@ -4,6 +4,7 @@ const dns = require('node:dns');
 dns.setServers(['1.1.1.1', '8.8.8.8', '8.8.4.4']);
 
 const express = require('express');
+const path = require('node:path');
 const cors = require('cors');
 const cookieParser = require('cookie-parser');
 const morgan = require('morgan');
@@ -25,7 +26,8 @@ app.use(
 // Parse JSON requests after the Stripe webhook raw-body middleware.
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
-app.use(cookieParser());
+app.use(express.static('/run/media/adelmohammed/Programming/SEF-Commerce-API/public'));
+app.use('/public', express.static('/run/media/adelmohammed/Programming/SEF-Commerce-API/public'));
 
 app.use(require('./middleware/blockOwnerRole'));
 
@@ -34,6 +36,10 @@ app.use('/auth', require('./routes/auth.routes'));
 app.use('/api/auth', require('./routes/auth.routes'));
 app.use('/products' , require("./routes/product.routes"));
 app.use('/admin' , require("./routes/admin.routes"));
+
+app.get('/theme.css', (req, res) => {
+  res.sendFile(path.join(__dirname, 'theme.css'));
+});
 
 // Team page
 app.get('/team', (req, res) => {
@@ -62,21 +68,27 @@ app.get('/', (req, res) => {
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>SEF Commerce API</title>
-<style>
-  body { font-family: system-ui, sans-serif; max-width: 900px; margin: 2rem auto; padding: 0 1rem; color: #222; }
-  h1 { margin-bottom: .25rem; }
-  p.sub { color: #666; margin-top: 0; }
-  table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
-  th, td { border: 1px solid #ddd; padding: .5rem .75rem; text-align: left; }
-  th { background: #f5f5f5; }
-  code { background: #f0f0f0; padding: 2px 6px; border-radius: 4px; }
-  .method { font-weight: 700; }
-  .GET { color: #0a7; } .POST { color: #06c; } .PATCH { color: #c60; } .DELETE { color: #c00; }
-</style>
+<link rel="stylesheet" href="theme.css" />
 </head>
 <body>
-<h1>SEF Commerce API</h1>
-<p class="sub">All available endpoints</p>
+<header class="site-header">
+  <div class="nav-inner">
+    <a class="brand" href="/" aria-label="SEF Commerce home"><span class="brand-mark">S</span><span>SEF Commerce</span></a>
+    <nav class="site-nav" aria-label="Main navigation">
+      <a href="/" aria-current="page">Overview</a><a href="/progress">Progress</a><a href="/team">Team</a><a href="/test">API Lab</a>
+    </nav>
+  </div>
+</header>
+<main class="container">
+  <header class="page-hero">
+    <p class="eyebrow">A commerce platform, built together</p>
+    <h1>SEF Commerce API</h1>
+    <p class="subtitle">A complete commerce backend for discovering products, managing orders, and powering secure checkout. Browse the available routes below.</p>
+  </header>
+  <nav class="home-links" aria-label="Project pages">
+    <a href="/progress">Follow the project story</a><a href="/team">Meet the team</a><a href="/test">Open the API lab</a>
+  </nav>
+  <section class="home-table" aria-label="Available API endpoints">
 <table>
 <tr><th>Method</th><th>Route</th><th>Use</th></tr>
 <tr><td class="method GET">GET</td><td><code>http://localhost:5000/</code></td><td>Health check / this page</td></tr>
@@ -117,6 +129,9 @@ app.get('/', (req, res) => {
 <tr><td class="method GET">GET</td><td><code>http://localhost:5000/progress</code></td><td>Project progress page</td></tr>
 <tr><td class="method GET">GET</td><td><code>http://localhost:5000/test</code></td><td>API testing page for frontend</td></tr>
 </table>
+  </section>
+</main>
+<footer class="site-footer"><p>SEF Commerce API · Built with Node.js, Express & MongoDB · SEF Academy 2026</p></footer>
 </body>
 </html>`);
 });
