@@ -9,6 +9,7 @@ const {
   updateProduct,
   deleteProduct,
   searchProducts,
+  getProductById,
   addReview,
   deleteReview,
   getProductReviews,
@@ -45,6 +46,11 @@ const reviewIdParams = productIdParams.keys({
   rid: Joi.string().hex().length(24).required(),
 });
 
+router.get(
+  "/:id",
+  validate({ params: productIdParams }),
+  getProductById,
+);
 router.get(
   "/:id/reviews",
   validate({ params: productIdParams }),

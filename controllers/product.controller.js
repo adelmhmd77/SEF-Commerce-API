@@ -349,6 +349,24 @@ const searchProducts = async (req, res, next) => {
   }
 };
 
+const getProductById = async (req, res, next) => {
+  try {
+    const product = await Product.findOne({
+      _id: req.params.id,
+      isActive: true,
+    }).populate("reviews.user", "username avatar");
+
+    if (!product) throw taskError(404, "Product not found");
+
+    return res.status(200).json({
+      success: true,
+      data: { product },
+    });
+  } catch (error) {
+    return next(error);
+  }
+};
+
 const addReview = async (req, res, next) => {
   let session;
   try {
@@ -459,6 +477,7 @@ module.exports = {
   updateProduct,
   deleteProduct,
   searchProducts,
+  getProductById,
   addReview,
   deleteReview,
   getProductReviews,
