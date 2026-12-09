@@ -66,12 +66,13 @@ SEF-Commerce-API/
 
 | Group | Base path | What it covers |
 |---|---|---|
-| Authentication | `/auth` | Register with OTP, verify OTP, login, logout, forgot and reset password, current user |
-| Users | `/users` | Admin user management and profile updates |
-| Products | `/products` | List, search, create, update and delete products, plus reviews |
-| Cart | `/carts` | View cart, add, update and remove items, apply and remove coupons, clear cart |
-| Wishlist | `/wishlists` | View, add, remove and clear saved products |
-| Orders | `/orders` | Place, list, view and cancel orders |
+| Authentication | `/auth` | Register with OTP, verify OTP, login, logout, forgot-password OTP, current user |
+| Users | `/users` | Add and list users, view and update users, update profile and role, delete users |
+| Products | `/products` | Search products, update and delete products, manage product reviews |
+| Cart | `/api/carts` | Apply and remove coupons, clear cart |
+| Wishlist | `/api/wishlists` | View, add, remove and clear wishlist |
+| Orders | `/api/orders` | Create orders |
+| Payments | `/payments` | Create payment intent and handle Stripe webhook |
 | Admin | `/admin` | Dashboard statistics, order management, carts and wishlist analytics |
 
 ## Project Phases
@@ -111,3 +112,72 @@ Training program by **SEF Academy**.
 - Submit one pull request per task targeting the `dev` branch.
 - Use descriptive branch names and commit messages.
 - Each pull request should receive at least one team member review and approval before merging.
+
+
+## Getting Started
+
+### Prerequisites
+
+- Node.js
+- npm
+- MongoDB Atlas account
+
+### Installation
+
+1. Clone the repository:
+
+   ```bash
+  git clone https://github.com/adelmhmd77/SEF-Commerce-API.git
+   ```
+
+2. Navigate to the project directory:
+
+   ```bash
+   cd SEF-Commerce-API
+   ```
+
+3. Install dependencies:
+
+   ```bash
+   npm install
+   ```
+
+4. Create a `.env` file in the project root and configure the required environment variables.
+
+5. Start the development server:
+
+   ```bash
+   npm run dev
+   ```
+
+The API runs on `http://localhost:5000` by default.
+
+### Environment Variables
+
+| Variable | Description |
+|---|---|
+| `PORT` | Server port |
+| `NODE_ENV` | Application environment |
+| `MONGO_URI` | MongoDB connection string |
+| `JWT_SECRET` | JWT signing secret |
+| `JWT_EXPIRE` | JWT expiration duration |
+| `CLOUDINARY_CLOUD_NAME` | Cloudinary cloud name |
+| `CLOUDINARY_API_KEY` | Cloudinary API key |
+| `CLOUDINARY_API_SECRET` | Cloudinary API secret |
+| `EMAIL_HOST` | SMTP server host |
+| `EMAIL_PORT` | SMTP server port |
+| `EMAIL_USER` | SMTP username |
+| `EMAIL_PASS` | SMTP password |
+
+**Security:** Never commit `.env` files or expose credentials in source code or documentation.
+
+### Postman Collection
+
+Import `docs/postman_collection_task40.json` into Postman.
+
+Configure the collection variables:
+
+- `baseUrl`: `http://localhost:5000`
+- `token`: Your authentication token after login.
+
+The collection includes Auth, Products, Cart, Wishlist, Orders, Payments, Admin, and Users folders.
