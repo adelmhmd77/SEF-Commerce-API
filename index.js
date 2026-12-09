@@ -137,17 +137,17 @@ app.get('/', (req, res) => {
 });
 
 app.use('/carts', require('./routes/cart.routes'));
-app.use('/api/carts', require('./routes/cart.routes'));
+app.use('/carts', require('./routes/cart.routes'));
 app.use('/wishlists', require('./routes/wishlist.routes'));
-app.use('/api/wishlists', require('./routes/wishlist.routes'));
+app.use('/wishlists', require('./routes/wishlist.routes'));
 app.use('/orders', require('./routes/order.routes'));
-app.use('/api/orders', require('./routes/order.routes'));
+app.use('/orders', require('./routes/order.routes'));
 app.use('/payments', require('./routes/payment.routes'));
-app.use('/api/users', require('./routes/user.routes'));
-app.use('/api/auth', require('./routes/auth.routes'));
-app.use('/api/products', require('./routes/product.routes'));
-app.use('/api/admin', require('./routes/admin.routes'));
-app.use('/api/payments', require('./routes/payment.routes'));
+app.use('/users', require('./routes/user.routes'));
+app.use('/auth', require('./routes/auth.routes'));
+app.use('/products', require('./routes/product.routes'));
+app.use('/admin', require('./routes/admin.routes'));
+app.use('/payments', require('./routes/payment.routes'));
 app.use('/api/', require('./routes/auth.routes'));
 
 app.use(notFound);      // 404 handler
