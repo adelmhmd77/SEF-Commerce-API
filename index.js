@@ -1,3 +1,4 @@
+
 require('dotenv').config(); // must be first
 
 const dns = require('node:dns');
@@ -15,8 +16,8 @@ const { errorHandler, notFound } = require('./middleware/errorHandler');
 const app = express();
 const publicDirectory = path.join(__dirname, 'public');
 
-
 app.use(cors());
+app.use(cookieParser());
 
 // Stripe webhook must receive the raw body before express.json().
 app.use(
@@ -32,11 +33,25 @@ app.use('/public', express.static(publicDirectory));
 
 app.use(require('./middleware/blockOwnerRole'));
 
+// Main routes
 app.use('/users', require('./routes/user.routes'));
 app.use('/auth', require('./routes/auth.routes'));
-app.use('/products', require("./routes/product.routes"));
-app.use('/admin', require("./routes/admin.routes"));
+app.use('/api/auth', require('./routes/auth.routes'));
 
+app.use('/products', require('./routes/product.routes'));
+app.use('/api/products', require('./routes/product.routes'));
+
+app.use('/admin', require('./routes/admin.routes'));
+
+app.use('/carts', require('./routes/cart.routes'));
+app.use('/wishlists', require('./routes/wishlist.routes'));
+app.use('/orders', require('./routes/order.routes'));
+app.use('/payments', require('./routes/payment.routes'));
+
+// Keep the existing API auth compatibility route.
+app.use('/api/', require('./routes/auth.routes'));
+
+// Theme CSS
 app.get('/theme.css', (req, res) => {
   res.sendFile(path.join(__dirname, 'theme.css'));
 });
@@ -136,23 +151,9 @@ app.get('/', (req, res) => {
 </html>`);
 });
 
-app.use('/carts', require('./routes/cart.routes'));
-app.use('/carts', require('./routes/cart.routes'));
-app.use('/wishlists', require('./routes/wishlist.routes'));
-app.use('/wishlists', require('./routes/wishlist.routes'));
-app.use('/orders', require('./routes/order.routes'));
-app.use('/orders', require('./routes/order.routes'));
-app.use('/payments', require('./routes/payment.routes'));
-app.use('/users', require('./routes/user.routes'));
-app.use('/auth', require('./routes/auth.routes'));
-app.use('/products', require('./routes/product.routes'));
-app.use('/api/products', require('./routes/product.routes'));
-app.use('/admin', require('./routes/admin.routes'));
-app.use('/payments', require('./routes/payment.routes'));
-app.use('/api/', require('./routes/auth.routes'));
-
-app.use(notFound);      // 404 handler
-app.use(errorHandler);  // must be last
+// 404 handler and error handler must be last.
+app.use(notFound);
+app.use(errorHandler);
 
 const PORT = process.env.PORT || 5000;
 
@@ -166,5 +167,4 @@ const start = async () => {
 
 start();
 
-
-module.exports = app; // useful for Vercel / testing 
+module.exports = app; // useful for Vercel / testing

@@ -313,7 +313,9 @@ Authorization: Bearer <your_jwt_token>
 
 1. Open Postman
 2. Click **Import**
-3. Select the file `docs/postman_collection.json`
+3. Select either:
+   - `docs/postman_collection.json`
+   - `docs/postman_collection_task40.json`
 4. The collection will import with all Phase 3 endpoints organized into folders
 
 ### Collection Variables
@@ -361,6 +363,41 @@ SEF-Commerce-API/
 └── vercel.json       # Vercel deployment configuration
 ```
 
+### Database Models
+
+| Model | What it stores |
+|---|---|
+| User | Customers and admins, with hashed passwords, addresses and email verification status |
+| OTP | Temporary verification codes that expire automatically |
+| Product | Product details, images, reviews, average rating and an auto-generated slug |
+| Cart | One cart per user, with items, an applied coupon and totals computed on the fly |
+| Wishlist | One wishlist per user with the saved products |
+| Order | A purchase with a snapshot of the items, shipping address, payment details and status |
+
+### API Groups
+
+| Group | Base path | What it covers |
+|---|---|---|
+| Authentication | `/auth` | Register with OTP, verify OTP, login, logout, forgot-password OTP, current user |
+| Users | `/users` | Add and list users, view and update users, update profile and role, delete users |
+| Products | `/products` | Search products, update and delete products, manage product reviews |
+| Cart | `/api/carts` | Apply and remove coupons, clear cart |
+| Wishlist | `/api/wishlists` | View, add, remove and clear wishlist |
+| Orders | `/api/orders` | Create orders |
+| Payments | `/payments` | Create payment intent and handle Stripe webhook |
+| Admin | `/admin` | Dashboard statistics, order management, carts and wishlist analytics |
+
+## Project Phases
+
+The project is split into four phases, one per week. Each phase builds on the previous one.
+
+| Phase | Focus | What it delivers |
+|---|---|---|
+| 1 | Foundation (Week 1) | Project setup, MongoDB connection, error handling, validation, the six models, a README and a Postman collection |
+| 2 | Authentication (Week 2) | Register with OTP email, verify OTP, login with JWT, protect and admin middleware, forgot and reset password, profile endpoints |
+| 3 | Products, Cart and Wishlist (Week 3) | Product CRUD with Cloudinary uploads, search and filters, cart with stock management and coupons, wishlist endpoints |
+| 4 | Orders, Payments and Admin (Week 4) | Order creation with transactions, Stripe payments and webhook, automated emails, admin order management and dashboard |
+
 ---
 
 ## Team
@@ -385,10 +422,18 @@ SEF-Commerce-API/
 
 This project was built as part of the **SEF Academy** 4-week backend training program.
 
-**Week 1:** Foundation - Project setup, MongoDB connection, error handling, validation, six database models  
-**Week 2:** Authentication - JWT, OTP email verification, login, protect/admin middleware, forgot/reset password  
-**Week 3:** Products, Cart & Wishlist - Cloudinary uploads, product CRUD, cart with stock management, coupons, wishlist  
-**Week 4:** Orders, Payments & Admin - Mongoose transactions, Stripe payments, automated emails, admin management
+### Contribution Guidelines
+
+- Submit one pull request per task targeting the `dev` branch.
+- Use descriptive branch names and commit messages.
+- Each pull request should receive at least one team member review and approval before merging.
+
+### Project Phases
+
+- **Week 1 — Foundation:** Project setup, MongoDB connection, error handling, validation, and database models.
+- **Week 2 — Authentication:** JWT, OTP email verification, login, authentication and admin middleware, and password recovery.
+- **Week 3 — Products, Cart & Wishlist:** Product CRUD, Cloudinary uploads, search, cart stock management, coupons, and wishlist.
+- **Week 4 — Orders, Payments & Admin:** Order creation with transactions, Stripe payments and webhooks, automated emails, and admin management.
 
 ---
 

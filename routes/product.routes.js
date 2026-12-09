@@ -1,8 +1,12 @@
+
 const express = require("express");
 const router = express.Router();
+const Joi = require("joi");
 
 const { protect } = require("../middleware/auth.middleware");
 const { adminOnly } = require("../middleware/role.middleware");
+const validate = require("../middleware/validate");
+const upload = require("../middleware/upload.middleware");
 
 const {
   createProduct,
@@ -22,81 +26,96 @@ const {
   searchProductsQuerySchema,
 } = require("../validation/product.validation");
 
-const Joi = require("joi");
-const validate = require("../middleware/validate");
+// Validate MongoDB product ID
+const productIdParams = Joi.object({
+  id: Joi.string().hex().length(24).required(),
+});
 
-const upload = require("../middleware/upload.middleware");
+// Validate product ID and review ID
+const reviewIdParams = productIdParams.keys({
+  rid: Joi.string().hex().length(24).required(),
+});
 
-// Task 2: /search goes above /:id.
-router.get("/search", validate(searchProductsQuerySchema), searchProducts);
-router.get("/", validate(searchProductsQuerySchema), searchProducts);
+// Search and filter products
+// Keep /search before /:id
+router.get(
+  "/search",
+  validate(searchProductsQuerySchema),
+  searchProducts
+);
+
+// Get all active products
+router.get(
+  "/",
+  validate(searchProductsQuerySchema),
+  searchProducts
+);
+
+// Create product (Admin only)
 router.post(
   "/",
   protect,
   adminOnly,
   upload.array("images", 5),
   validate(createProductSchema),
-  createProduct,
+  createProduct
 );
 
-const productIdParams = Joi.object({
-  id: Joi.string().hex().length(24).required(),
-});
-const reviewIdParams = productIdParams.keys({
-  rid: Joi.string().hex().length(24).required(),
-});
-
+// Get product by ID
 router.get(
   "/:id",
   validate({ params: productIdParams }),
-  getProductById,
+  getProductById
 );
+
+// Get product reviews
 router.get(
   "/:id/reviews",
   validate({ params: productIdParams }),
-  getProductReviews,
+  getProductReviews
 );
+
+// Add review
 router.post(
   "/:id/reviews",
   protect,
   validate({ params: productIdParams }),
   validate(reviewSchema),
-  addReview,
+  addReview
 );
+
+// Delete review
 router.delete(
   "/:id/reviews/:rid",
   protect,
   validate({ params: reviewIdParams }),
-  deleteReview,
+  deleteReview
 );
 
-// Update Product
+// Update product (Admin only)
 router.put(
   "/update/:id",
   protect,
   adminOnly,
   validate({
-    params: Joi.object({
-      id: Joi.string().hex().length(24).required(),
-    }),
+    params: productIdParams,
   }),
   upload.array("images", 5),
   validate({
     body: updateProductSchema,
   }),
-  updateProduct,
+  updateProduct
 );
-// Delete Product
+
+// Delete product (Admin only)
 router.delete(
   "/:id",
   protect,
   adminOnly,
   validate({
-    params: Joi.object({
-      id: Joi.string().hex().length(24).required(),
-    }),
+    params: productIdParams,
   }),
-  deleteProduct,
+  deleteProduct
 );
 
 module.exports = router;
