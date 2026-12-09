@@ -1,0 +1,29 @@
+$kind: http-request
+url: "{{baseUrl}}/orders"
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \  \"shippingAddress\": {\r
+
+    \    \"fullName\": \"John Doe\",\r
+
+    \    \"phone\": \"+201234567890\",\r
+
+    \    \"country\": \"Egypt\",\r
+
+    \    \"city\": \"Cairo\",\r
+
+    \    \"address\": \"123 Main Street, Apt 4\",\r
+
+    \    \"postalCode\": \"11511\"\r
+
+    \  },\r
+
+    \  \"paymentMethod\": \"cash\",\r
+
+    \  \"customerNote\": \"Please call before delivery\"\r
+
+    }"
+order: 1000

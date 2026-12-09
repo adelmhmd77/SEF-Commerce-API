@@ -1,0 +1,17 @@
+$kind: http-request
+url: "{{baseUrl}}/carts/coupon"
+method: DELETE
+body:
+  type: json
+  content: "{\r
+
+    \  \"success\": true,\r
+
+    \  \"message\": \"string\",\r
+
+    \  \"subtotal\": 0,\r
+
+    \  \"total\": 0\r
+
+    }"
+order: 6000

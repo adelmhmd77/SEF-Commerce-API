@@ -1,0 +1,7 @@
+$kind: http-request
+url: "{{baseUrl}}/carts/coupon"
+method: POST
+body:
+  type: json
+  content: "{\r\n  \"code\": \"SAVE10\"\r\n}"
+order: 5000

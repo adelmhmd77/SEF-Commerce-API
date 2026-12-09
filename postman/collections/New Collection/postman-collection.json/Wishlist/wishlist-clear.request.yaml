@@ -1,0 +1,4 @@
+$kind: http-request
+url: "{{baseUrl}}/wishlist/clear"
+method: GET
+order: 4000

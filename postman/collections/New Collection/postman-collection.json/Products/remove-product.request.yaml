@@ -1,0 +1,13 @@
+$kind: http-request
+url: "{{baseUrl}}/products/{id}"
+method: DELETE
+body:
+  type: json
+  content: "{\r
+
+    \  \"success\": true,\r
+
+    \  \"message\": \"string\"\r
+
+    }"
+order: 5000

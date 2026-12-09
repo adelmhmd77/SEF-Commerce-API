@@ -1,0 +1,13 @@
+$kind: http-request
+url: "{{baseUrl}}/products/{id}/reveiws"
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \  \"rating\": 5,\r
+
+    \  \"comment\": \"Excellent quality!\"\r
+
+    }"
+order: 2000

@@ -1,0 +1,17 @@
+$kind: http-request
+url: "{{baseUrl}}/products/{id}/reveiws/{reveiwid}"
+method: DELETE
+body:
+  type: json
+  content: "{\r
+
+    \  \"success\": true,\r
+
+    \  \"message\": \"string\",\r
+
+    \  \"averageRating\": 0,\r
+
+    \  \"numReviews\": 0\r
+
+    }"
+order: 3000

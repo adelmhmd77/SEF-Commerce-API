@@ -1,0 +1,13 @@
+$kind: http-request
+url: "{{baseUrl}}/orders/admin/{id}/status"
+method: PATCH
+body:
+  type: json
+  content: "{\r
+
+    \  \"status\": \"shipped\",\r
+
+    \  \"adminNote\": \"Shipped via FedEx\"\r
+
+    }"
+order: 5000

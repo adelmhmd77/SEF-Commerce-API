@@ -1,0 +1,41 @@
+$kind: http-request
+url: "{{baseUrl}}/carts/items/{productid}"
+method: DELETE
+body:
+  type: json
+  content: "{\r
+
+    \  \"success\": true,\r
+
+    \  \"itemCount\": 3,\r
+
+    \  \"subtotal\": 749.97,\r
+
+    \  \"discountAmount\": 74.99,\r
+
+    \  \"total\": 674.98,\r
+
+    \  \"coupon\": \"SAVE10\",\r
+
+    \  \"items\": [\r
+
+    \    {\r
+
+    \      \"_id\": \"string\",\r
+
+    \      \"product\": \"string\",\r
+
+    \      \"name\": \"Wireless Headphones\",\r
+
+    \      \"image\": \"string\",\r
+
+    \      \"price\": 249.99,\r
+
+    \      \"quantity\": 2\r
+
+    \    }\r
+
+    \  ]\r
+
+    }"
+order: 4000
