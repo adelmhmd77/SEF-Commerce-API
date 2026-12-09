@@ -5,6 +5,7 @@ const { protect } = require("../middleware/auth.middleware");
 const { adminOnly } = require("../middleware/role.middleware");
 
 const {
+  createProduct,
   updateProduct,
   deleteProduct,
   searchProducts,
@@ -14,6 +15,7 @@ const {
 } = require("../controllers/product.controller");
 
 const {
+  createProductSchema,
   updateProductSchema,
   reviewSchema,
   searchProductsQuerySchema,
@@ -27,6 +29,14 @@ const upload = require("../middleware/upload.middleware");
 // Task 2: /search goes above /:id.
 router.get("/search", validate(searchProductsQuerySchema), searchProducts);
 router.get("/", validate(searchProductsQuerySchema), searchProducts);
+router.post(
+  "/",
+  protect,
+  adminOnly,
+  upload.array("images", 5),
+  validate(createProductSchema),
+  createProduct,
+);
 
 const productIdParams = Joi.object({
   id: Joi.string().hex().length(24).required(),

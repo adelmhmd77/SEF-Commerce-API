@@ -22,7 +22,7 @@ const parseDeleteImages = (value) => {
   }
 
   if (!Array.isArray(images) ||
-      !images.every((id) => typeof id === "string" && id.trim())) {
+    !images.every((id) => typeof id === "string" && id.trim())) {
     throw new Error("deleteImages must be an array of public_id strings");
   }
 
@@ -223,6 +223,62 @@ const taskError = (statusCode, message) => {
   return error;
 };
 
+const createProduct = async (req, res, next) => {
+  const uploadedImages = [];
+  let productCreated = false;
+
+  try {
+    if (!req.files?.length) {
+      throw taskError(400, "At least one product image is required");
+    }
+
+    for (const file of req.files) {
+      uploadedImages.push(await uploadToCloudinary(file.buffer));
+    }
+
+    const tags = Array.isArray(req.body.tags)
+      ? req.body.tags
+      : typeof req.body.tags === "string"
+        ? parseTags(req.body.tags)
+        : [];
+
+    const product = await Product.create({
+      name: req.body.name,
+      shortDescription: req.body.shortDescription,
+      description: req.body.description,
+      price: req.body.price,
+      discountPrice: req.body.discountPrice ?? 0,
+      stock: req.body.stock,
+      sku: req.body.sku || undefined,
+      category: req.body.category,
+      subcategory: req.body.subcategory || undefined,
+      brand: req.body.brand || undefined,
+      tags,
+      featured: req.body.featured ?? false,
+      isActive: req.body.isActive ?? true,
+      images: uploadedImages,
+      createdBy: req.user._id,
+    });
+    productCreated = true;
+
+    return res.status(201).json({
+      success: true,
+      data: { product },
+    });
+  } catch (error) {
+    if (!productCreated) {
+      const cleanupResults = await Promise.allSettled(
+        uploadedImages.map((image) => deleteFromCloudinary(image.public_id))
+      );
+      cleanupResults
+        .filter((result) => result.status === "rejected")
+        .forEach((result) => console.error("Image cleanup failed:", result.reason.message));
+    }
+
+    return next(error);
+  }
+};
+
 const parseTags = (tags) => tags
   .split(",")
   .map((tag) => tag.trim())
@@ -399,6 +455,7 @@ const getProductReviews = async (req, res, next) => {
 };
 
 module.exports = {
+  createProduct,
   updateProduct,
   deleteProduct,
   searchProducts,

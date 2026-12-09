@@ -1,0 +1,5 @@
+Task: Fix product image upload/create requests and publish the API fix to main.
+
+Done: Added admin-protected multipart POST /products and /api/products endpoints. Validates product fields, uploads up to five images to Cloudinary, stores Cloudinary references and the authenticated creator, and removes uploaded images if product persistence fails. Syntax, schema, route, mocked success, and rollback checks passed.
+
+Missing: No live product was created; end-to-end Cloudinary and MongoDB writes require a valid admin token and configured production services.

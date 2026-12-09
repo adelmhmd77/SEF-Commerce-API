@@ -146,6 +146,7 @@ app.use('/payments', require('./routes/payment.routes'));
 app.use('/users', require('./routes/user.routes'));
 app.use('/auth', require('./routes/auth.routes'));
 app.use('/products', require('./routes/product.routes'));
+app.use('/api/products', require('./routes/product.routes'));
 app.use('/admin', require('./routes/admin.routes'));
 app.use('/payments', require('./routes/payment.routes'));
 app.use('/api/', require('./routes/auth.routes'));
