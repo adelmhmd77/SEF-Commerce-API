@@ -153,11 +153,12 @@
 
     <div class="endpoint-card">
       <div class="endpoint-header"><span class="method POST">POST</span><span class="path">/users/add</span></div>
-      <label>Name</label><input type="text" id="u-name" />
+      <label>Username</label><input type="text" id="u-name" />
       <label>Email</label><input type="email" id="u-email" />
       <label>Password</label><input type="password" id="u-pass" />
       <label>Role</label><select id="u-role"><option>customer</option><option>admin</option></select>
-      <button onclick="callApi('POST','/users/add',{name:document.getElementById('u-name').value,email:document.getElementById('u-email').value,password:document.getElementById('u-pass').value,role:document.getElementById('u-role').value},'u-add-result',true)">Add User</button>
+      <label>Phone</label><input type="text" id="u-phone" placeholder="+1234567890" />
+      <button onclick="callApi('POST','/users/add',{username:document.getElementById('u-name').value,email:document.getElementById('u-email').value,password:document.getElementById('u-pass').value,role:document.getElementById('u-role').value,phone:document.getElementById('u-phone').value},'u-add-result',true)">Add User</button>
       <div id="u-add-result" class="result"><div class="result-title">Response:</div></div>
     </div>
 
@@ -176,9 +177,10 @@
 
     <div class="endpoint-card">
       <div class="endpoint-header"><span class="method PATCH">PATCH</span><span class="path">/users/profile</span></div>
-      <label>Name</label><input type="text" id="up-name" />
-      <label>Email</label><input type="email" id="up-email" />
-      <button onclick="callApi('PATCH','/users/profile',{name:document.getElementById('up-name').value,email:document.getElementById('up-email').value},'up-result',true)">Update Profile</button>
+      <label>Username</label><input type="text" id="up-name" />
+      <label>Phone</label><input type="text" id="up-phone" />
+      <label>Avatar</label><input type="text" id="up-avatar" placeholder="URL" />
+      <button onclick="callApi('PATCH','/users/profile',{username:document.getElementById('up-name').value,phone:document.getElementById('up-phone').value,avatar:document.getElementById('up-avatar').value},'up-result',true)">Update Profile</button>
       <div id="up-result" class="result"><div class="result-title">Response:</div></div>
     </div>
 
@@ -193,8 +195,10 @@
     <div class="endpoint-card">
       <div class="endpoint-header"><span class="method PATCH">PATCH</span><span class="path">/users/:id</span></div>
       <label>User ID</label><input type="text" id="uid" placeholder="Mongo ObjectId" />
-      <label>Name</label><input type="text" id="uid-name" />
-      <button onclick="callApi('PATCH','/users/'+document.getElementById('uid').value,{name:document.getElementById('uid-name').value},'uid-result',true)">Update User</button>
+      <label>Username</label><input type="text" id="uid-name" />
+      <label>Phone</label><input type="text" id="uid-phone" />
+      <label>Avatar</label><input type="text" id="uid-avatar" placeholder="URL" />
+      <button onclick="callApi('PATCH','/users/'+document.getElementById('uid').value,{username:document.getElementById('uid-name').value,phone:document.getElementById('uid-phone').value,avatar:document.getElementById('uid-avatar').value},'uid-result',true)">Update User</button>
       <div id="uid-result" class="result"><div class="result-title">Response:</div></div>
     </div>
 
@@ -249,10 +253,17 @@
       <label>Short Description</label><input type="text" id="pc-short" />
       <label>Description</label><input type="text" id="pc-desc" />
       <label>Price</label><input type="number" id="pc-price" />
+      <label>Discount Price</label><input type="number" id="pc-discount" />
       <label>Stock</label><input type="number" id="pc-stock" />
+      <label>SKU</label><input type="text" id="pc-sku" />
       <label>Category</label><input type="text" id="pc-cat" />
+      <label>Subcategory</label><input type="text" id="pc-subcat" />
+      <label>Brand</label><input type="text" id="pc-brand" />
+      <label>Tags (comma-separated)</label><input type="text" id="pc-tags" placeholder="tag1,tag2" />
+      <label>Featured</label><select id="pc-featured"><option value="false">false</option><option value="true">true</option></select>
+      <label>Active</label><select id="pc-active"><option value="true">true</option><option value="false">false</option></select>
       <label>Images</label><input type="file" id="pc-files" multiple accept="image/*" />
-      <button onclick="callMultipart('POST','/products','pc-files','pc-create-result',true,{name:document.getElementById('pc-name').value,shortDescription:document.getElementById('pc-short').value,description:document.getElementById('pc-desc').value,price:document.getElementById('pc-price').value,stock:document.getElementById('pc-stock').value,category:document.getElementById('pc-cat').value})">Create Product</button>
+      <button onclick="callMultipart('POST','/products','pc-files','pc-create-result',true,{name:document.getElementById('pc-name').value,shortDescription:document.getElementById('pc-short').value,description:document.getElementById('pc-desc').value,price:document.getElementById('pc-price').value,discountPrice:document.getElementById('pc-discount').value,stock:document.getElementById('pc-stock').value,sku:document.getElementById('pc-sku').value,category:document.getElementById('pc-cat').value,subcategory:document.getElementById('pc-subcat').value,brand:document.getElementById('pc-brand').value,tags:document.getElementById('pc-tags').value,featured:document.getElementById('pc-featured').value,isActive:document.getElementById('pc-active').value})">Create Product</button>
       <div id="pc-create-result" class="result"><div class="result-title">Response:</div></div>
     </div>
 
@@ -260,11 +271,21 @@
       <div class="endpoint-header"><span class="method PUT">PUT</span><span class="path">/products/update/:id</span></div>
       <label>Product ID</label><input type="text" id="pu-id" placeholder="Mongo ObjectId" />
       <label>Name</label><input type="text" id="pu-name" />
+      <label>Short Description</label><input type="text" id="pu-short" />
+      <label>Description</label><input type="text" id="pu-desc" />
       <label>Price</label><input type="number" id="pu-price" />
+      <label>Discount Price</label><input type="number" id="pu-discount" />
       <label>Stock</label><input type="number" id="pu-stock" />
+      <label>SKU</label><input type="text" id="pu-sku" />
+      <label>Category</label><input type="text" id="pu-cat" />
+      <label>Subcategory</label><input type="text" id="pu-subcat" />
+      <label>Brand</label><input type="text" id="pu-brand" />
+      <label>Tags (comma-separated)</label><input type="text" id="pu-tags" />
+      <label>Featured</label><select id="pu-featured"><option value="">--</option><option value="true">true</option><option value="false">false</option></select>
+      <label>Active</label><select id="pu-active"><option value="">--</option><option value="true">true</option><option value="false">false</option></select>
       <label>Images (to delete, JSON array of public_ids)</label><input type="text" id="pu-del" placeholder='["public_id1","public_id2"]' />
       <label>New Images</label><input type="file" id="pu-files" multiple accept="image/*" />
-      <button onclick="callMultipart('PUT','/products/update/'+document.getElementById('pu-id').value,'pu-files','pu-update-result',true,{name:document.getElementById('pu-name').value,price:document.getElementById('pu-price').value,stock:document.getElementById('pu-stock').value,deleteImages:document.getElementById('pu-del').value})">Update Product</button>
+      <button onclick="callMultipart('PUT','/products/update/'+document.getElementById('pu-id').value,'pu-files','pu-update-result',true,{name:document.getElementById('pu-name').value,shortDescription:document.getElementById('pu-short').value,description:document.getElementById('pu-desc').value,price:document.getElementById('pu-price').value,discountPrice:document.getElementById('pu-discount').value,stock:document.getElementById('pu-stock').value,sku:document.getElementById('pu-sku').value,category:document.getElementById('pu-cat').value,subcategory:document.getElementById('pu-subcat').value,brand:document.getElementById('pu-brand').value,tags:document.getElementById('pu-tags').value,featured:document.getElementById('pu-featured').value,isActive:document.getElementById('pu-active').value,deleteImages:document.getElementById('pu-del').value})">Update Product</button>
       <div id="pu-update-result" class="result"><div class="result-title">Response:</div></div>
     </div>
 
