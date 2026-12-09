@@ -194,6 +194,11 @@ const orderSchema = new Schema(
       enum: PAYMENT_STATUSES,
       default: 'pending',
     },
+        // Set when the order is cancelled (Task 5B / Task 7).
+    cancelledAt: {
+      type: Date,
+    },
+
 
     // Stripe PaymentIntent ID.
     transactionId: {

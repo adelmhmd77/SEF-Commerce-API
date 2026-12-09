@@ -1,9 +1,11 @@
+
 require('dotenv').config(); // must be first
 
 const dns = require('node:dns');
 dns.setServers(['1.1.1.1', '8.8.8.8', '8.8.4.4']);
 
 const express = require('express');
+const path = require('node:path');
 const cors = require('cors');
 const cookieParser = require('cookie-parser');
 const morgan = require('morgan');
@@ -12,9 +14,10 @@ const connectDB = require('./DB/connection');
 const { errorHandler, notFound } = require('./middleware/errorHandler');
 
 const app = express();
-
+const publicDirectory = path.join(__dirname, 'public');
 
 app.use(cors());
+app.use(cookieParser());
 
 // Stripe webhook must receive the raw body before express.json().
 app.use(
@@ -25,23 +28,47 @@ app.use(
 // Parse JSON requests after the Stripe webhook raw-body middleware.
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
-app.use(cookieParser());
+app.use(express.static(publicDirectory));
+app.use('/public', express.static(publicDirectory));
 
 app.use(require('./middleware/blockOwnerRole'));
 
+// Main routes
 app.use('/users', require('./routes/user.routes'));
 app.use('/auth', require('./routes/auth.routes'));
 app.use('/api/auth', require('./routes/auth.routes'));
-<<<<<<< HEAD
-// app.use('/products' , require("./routes/product.routes"));
-app.use('/admin' , require("./routes/admin.routes"));
-=======
+
 app.use('/products', require('./routes/product.routes'));
->>>>>>> origin/dev
+app.use('/api/products', require('./routes/product.routes'));
+
+app.use('/admin', require('./routes/admin.routes'));
+
+app.use('/carts', require('./routes/cart.routes'));
+app.use('/wishlists', require('./routes/wishlist.routes'));
+app.use('/orders', require('./routes/order.routes'));
+app.use('/payments', require('./routes/payment.routes'));
+
+// Keep the existing API auth compatibility route.
+app.use('/api/', require('./routes/auth.routes'));
+
+// Theme CSS
+app.get('/theme.css', (req, res) => {
+  res.sendFile(path.join(__dirname, 'theme.css'));
+});
 
 // Team page
 app.get('/team', (req, res) => {
-  res.sendFile('/run/media/adelmohammed/Programming/SEF-Commerce-API/team.html');
+  res.sendFile(path.join(__dirname, 'team.html'));
+});
+
+// Test page
+app.get('/test', (req, res) => {
+  res.sendFile(path.join(__dirname, 'test.html'));
+});
+
+// Progress page
+app.get('/progress', (req, res) => {
+  res.sendFile(path.join(__dirname, 'progress.html'));
 });
 
 if (process.env.NODE_ENV === 'development') {
@@ -56,21 +83,27 @@ app.get('/', (req, res) => {
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>SEF Commerce API</title>
-<style>
-  body { font-family: system-ui, sans-serif; max-width: 900px; margin: 2rem auto; padding: 0 1rem; color: #222; }
-  h1 { margin-bottom: .25rem; }
-  p.sub { color: #666; margin-top: 0; }
-  table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
-  th, td { border: 1px solid #ddd; padding: .5rem .75rem; text-align: left; }
-  th { background: #f5f5f5; }
-  code { background: #f0f0f0; padding: 2px 6px; border-radius: 4px; }
-  .method { font-weight: 700; }
-  .GET { color: #0a7; } .POST { color: #06c; } .PATCH { color: #c60; } .DELETE { color: #c00; }
-</style>
+<link rel="stylesheet" href="theme.css" />
 </head>
 <body>
-<h1>SEF Commerce API</h1>
-<p class="sub">All available endpoints</p>
+<header class="site-header">
+  <div class="nav-inner">
+    <a class="brand" href="/" aria-label="SEF Commerce home"><span class="brand-mark">S</span><span>SEF Commerce</span></a>
+    <nav class="site-nav" aria-label="Main navigation">
+      <a href="/" aria-current="page">Overview</a><a href="/progress">Progress</a><a href="/team">Team</a><a href="/test">API Lab</a>
+    </nav>
+  </div>
+</header>
+<main class="container">
+  <header class="page-hero">
+    <p class="eyebrow">A commerce platform, built together</p>
+    <h1>SEF Commerce API</h1>
+    <p class="subtitle">A complete commerce backend for discovering products, managing orders, and powering secure checkout. Browse the available routes below.</p>
+  </header>
+  <nav class="home-links" aria-label="Project pages">
+    <a href="/progress">Follow the project story</a><a href="/team">Meet the team</a><a href="/test">Open the API lab</a>
+  </nav>
+  <section class="home-table" aria-label="Available API endpoints">
 <table>
 <tr><th>Method</th><th>Route</th><th>Use</th></tr>
 <tr><td class="method GET">GET</td><td><code>http://localhost:5000/</code></td><td>Health check / this page</td></tr>
@@ -95,6 +128,12 @@ app.get('/', (req, res) => {
 <tr><td class="method POST">POST</td><td><code>http://localhost:5000/api/orders</code></td><td>Create order from cart (protected)</td></tr>
 <tr><td class="method POST">POST</td><td><code>http://localhost:5000/payments/create-intent</code></td><td>Create Stripe PaymentIntent (protected)</td></tr>
 <tr><td class="method POST">POST</td><td><code>http://localhost:5000/payments/webhook</code></td><td>Stripe webhook (no auth)</td></tr>
+<tr><td class="method GET">GET</td><td><code>http://localhost:5000/products</code></td><td>List active products (public)</td></tr>
+<tr><td class="method GET">GET</td><td><code>http://localhost:5000/products/search</code></td><td>Advanced product search (public)</td></tr>
+<tr><td class="method GET">GET</td><td><code>http://localhost:5000/products/:id</code></td><td>Get product by ID (public)</td></tr>
+<tr><td class="method POST">POST</td><td><code>http://localhost:5000/products</code></td><td>Create product (admin, multipart)</td></tr>
+<tr><td class="method PUT">PUT</td><td><code>http://localhost:5000/products/update/:id</code></td><td>Update product (admin, multipart)</td></tr>
+<tr><td class="method DELETE">DELETE</td><td><code>http://localhost:5000/products/:id</code></td><td>Delete product (admin)</td></tr>
 <tr><td class="method GET">GET</td><td><code>http://localhost:5000/admin/orders</code></td><td>List orders with filters (admin)</td></tr>
 <tr><td class="method GET">GET</td><td><code>http://localhost:5000/admin/orders/:id</code></td><td>Get order details (admin)</td></tr>
 <tr><td class="method PATCH">PATCH</td><td><code>http://localhost:5000/admin/orders/:id/status</code></td><td>Update order status (admin)</td></tr>
@@ -102,22 +141,20 @@ app.get('/', (req, res) => {
 <tr><td class="method GET">GET</td><td><code>http://localhost:5000/admin/wishlists</code></td><td>List wishlists (admin)</td></tr>
 <tr><td class="method GET">GET</td><td><code>http://localhost:5000/admin/wishlists/stats</code></td><td>Top 10 wishlisted products (admin)</td></tr>
 <tr><td class="method GET">GET</td><td><code>http://localhost:5000/admin/dashboard</code></td><td>Admin dashboard stats (admin)</td></tr>
+<tr><td class="method GET">GET</td><td><code>http://localhost:5000/progress</code></td><td>Project progress page</td></tr>
+<tr><td class="method GET">GET</td><td><code>http://localhost:5000/test</code></td><td>API testing page for frontend</td></tr>
 </table>
+  </section>
+</main>
+<footer class="site-footer"><p>SEF Commerce API · Built with Node.js, Express & MongoDB · SEF Academy 2026</p></footer>
 </body>
 </html>`);
 });
 
-app.use('/api/auth', require('./routes/auth.routes'));
-app.use('/api/carts', require('./routes/cart.routes'));
-app.use('/api/wishlists', require('./routes/wishlist.routes'));
-app.use('/api/orders', require('./routes/order.routes'));
-app.use('/payments', require('./routes/payment.routes'));
-app.use('/admin', require('./routes/admin.routes'));
-app.use('/api/', require('./routes/auth.routes'));
+// 404 handler and error handler must be last.
+app.use(notFound);
+app.use(errorHandler);
 
-app.use(notFound);      // 404 handler
-app.use(errorHandler);  // must be last
-  
 const PORT = process.env.PORT || 5000;
 
 const start = async () => {
@@ -130,5 +167,4 @@ const start = async () => {
 
 start();
 
-
-module.exports = app; // useful for Vercel / testing 
+module.exports = app; // useful for Vercel / testing

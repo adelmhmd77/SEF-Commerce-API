@@ -14,6 +14,3 @@ npm-debug.log*
 Thumbs.db
 .vscode/
 .idea/
-
-scripts/**
-!scripts/test.js

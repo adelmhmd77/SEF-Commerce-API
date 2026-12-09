@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SEF Commerce API - Project Progress</title>
+<link rel="stylesheet" href="theme.css" />
+</head>
+<body>
+<header class="site-header">
+  <div class="nav-inner">
+    <a class="brand" href="/" aria-label="SEF Commerce home"><span class="brand-mark">S</span><span>SEF Commerce</span></a>
+    <nav class="site-nav" aria-label="Main navigation">
+      <a href="/">Overview</a><a href="/progress" aria-current="page">Progress</a><a href="/team">Team</a><a href="/test">API Lab</a>
+    </nav>
+  </div>
+</header>
+<div class="container">
+  <header class="page-hero">
+    <p class="eyebrow">The project journey</p>
+    <h1>SEF Commerce API - Progress</h1>
+    <p class="subtitle">Four chapters, one growing commerce platform. Follow the build from its first data models to a complete checkout and administration experience.</p>
+  </header>
+
+  <!-- Progress Section -->
+  <div class="progress-section">
+    <div class="progress-header">
+      <span class="progress-title">Overall Project Completion</span>
+      <span class="progress-percent">100%</span>
+    </div>
+    <div class="progress-bar-container">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+    <div class="progress-details">
+      <span><strong>43 / 43</strong> endpoints implemented</span>
+      <span><strong>0</strong> endpoints pending</span>
+      <span><strong>4 / 4</strong> weeks substantially complete</span>
+    </div>
+  </div>
+
+  <!-- Week Progress -->
+  <section class="story-intro" aria-labelledby="story-heading">
+    <p class="eyebrow">From first commit to finished platform</p>
+    <h2 id="story-heading">A story told in four chapters</h2>
+    <p>Every reliable store starts with a strong foundation. Each week added another layer until the pieces worked together as one complete API.</p>
+  </section>
+  <div class="weeks-grid">
+    <div class="week-card">
+      <span class="chapter-number" aria-hidden="true">01</span>
+      <div class="week-title">Week 1: Foundation</div>
+      <div class="week-percent">100%</div>
+      <p class="chapter-story">First came the building blocks: a connected database and the models that give customers, products, and orders a home.</p>
+      <div class="week-items">
+        <div>&#10003; User, Product, Order, Cart, Wishlist, OTP models</div>
+        <div>&#10003; Mongoose hooks & methods</div>
+        <div>&#10003; DB connection & error handling</div>
+      </div>
+    </div>
+    <div class="week-card">
+      <span class="chapter-number" aria-hidden="true">02</span>
+      <div class="week-title">Week 2: Authentication</div>
+      <div class="week-percent">100%</div>
+      <p class="chapter-story">With the foundation in place, the doors opened safely through verified accounts, sign-in, and protected profiles.</p>
+      <div class="week-items">
+        <div>&#10003; Register/Verify OTP, Login, Logout</div>
+        <div>&#10003; Forgot/Reset password</div>
+        <div>&#10003; Protect & adminOnly middleware</div>
+        <div>&#10003; Profile + change-password</div>
+      </div>
+    </div>
+    <div class="week-card">
+      <span class="chapter-number" aria-hidden="true">03</span>
+      <div class="week-title">Week 3: Products, Cart, Wishlist</div>
+      <div class="week-percent">100%</div>
+      <p class="chapter-story">The store came alive: shoppers could discover products, save favorites, and build a cart ready for checkout.</p>
+      <div class="week-items">
+        <div>&#10003; Cart + coupons + stock</div>
+        <div>&#10003; Wishlist endpoints</div>
+        <div>&#10003; Product CRUD + Cloudinary upload</div>
+        <div>&#10003; Product search & filters</div>
+        <div>&#10003; Product reviews (3 endpoints)</div>
+      </div>
+    </div>
+    <div class="week-card">
+      <span class="chapter-number" aria-hidden="true">04</span>
+      <div class="week-title">Week 4: Orders, Payments, Admin</div>
+      <div class="week-percent">100%</div>
+      <p class="chapter-story">The final chapter brought everything together with payments, order management, email updates, and admin tools.</p>
+      <div class="week-items">
+        <div>&#10003; Order creation (Mongoose Transaction)</div>
+        <div>&#10003; Stripe PaymentIntent + webhook</div>
+        <div>&#10003; Automated emails</div>
+        <div>&#10003; Admin order/user management</div>
+        <div>&#10003; Admin dashboard stats</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- API Table -->
+  <div class="api-section">
+    <div class="api-title">API Endpoints Status</div>
+    <table>
+      <thead>
+        <tr>
+          <th>Method</th>
+          <th>Endpoint</th>
+          <th>Group</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <!-- Authentication -->
+        <tr><td class="method POST">POST</td><td>/auth/register/send-otp</td><td>Auth</td><td><span class="badge-done">Done</span></td></tr>
+        <tr><td class="method POST">POST</td><td>/auth/verify-otp</td><td>Auth</td><td><span class="badge-done">Done</span></td></tr>
+        <tr><td class="method POST">POST</td><td>/auth/login</td><td>Auth</td><td><span class="badge-done">Done</span></td></tr>
+        <tr><td class="method POST">POST</td><td>/auth/logout</td><td>Auth</td><td><span class="badge-done">Done</span></td></tr>
+        <tr><td class="method POST">POST</td><td>/auth/forgot-password/send-otp</td><td>Auth</td><td><span class="badge-done">Done</span></td></tr>
+        <tr><td class="method POST">POST</td><td>/auth/forgot-password/verify-otp</td><td>Auth</td><td><span class="badge-done">Done</span></td></tr>
+        <tr><td class="method GET">GET</td><td>/auth/me</td><td>Auth</td><td><span class="badge-done">Done</span></td></tr>
+
+        <!-- Users -->
+        <tr><td class="method POST">POST</td><td>/users/add</td><td>Users</td><td><span class="badge-done">Done</span></td></tr>
+        <tr><td class="method GET">GET</td><td>/users/all</td><td>Users</td><td><span class="badge-done">Done</span></td></tr>
+        <tr><td class="method GET">GET</td><td>/users/:id</td><td>Users</td><td><span class="badge-done">Done</span></td></tr>
+        <tr><td class="method PATCH">PATCH</td><td>/users/:id</td><td>Users</td><td><span class="badge-done">Done</span></td></tr>
+        <tr><td class="method PATCH">PATCH</td><td>/users/change-password</td><td>Users</td><td><span class="badge-done">Done</span></td></tr>
+        <tr><td class="method DELETE">DELETE</td><td>/users/:id</td><td>Users</td><td><span class="badge-done">Done</span></td></tr>
+
+        <!-- Products -->
+        <tr><td class="method GET">GET</td><td>/products</td><td>Products</td><td><span class="badge-done">Done</span></td></tr>
+        <tr><td class="method GET">GET</td><td>/products/search</td><td>Products</td><td><span class="badge-done">Done</span></td></tr>
+        <tr><td class="method GET">GET</td><td>/products/:id</td><td>Products</td><td><span class="badge-done">Done</span></td></tr>
+        <tr><td class="method POST">POST</td><td>/products</td><td>Products</td><td><span class="badge-done">Done</span></td></tr>
+        <tr><td class="method PUT">PUT</td><td>/products/update/:id</td><td>Products</td><td><span class="badge-done">Done</span></td></tr>
+        <tr><td class="method DELETE">DELETE</td><td>/products/:id</td><td>Products</td><td><span class="badge-done">Done</span></td></tr>
+        <tr><td class="method POST">POST</td><td>/products/:id/reviews</td><td>Products</td><td><span class="badge-done">Done</span></td></tr>
+        <tr><td class="method DELETE">DELETE</td><td>/products/:id/reviews/:rid</td><td>Products</td><td><span class="badge-done">Done</span></td></tr>
+        <tr><td class="method GET">GET</td><td>/products/:id/reviews</td><td>Products</td><td><span class="badge-done">Done</span></td></tr>
+
+        <!-- Cart -->
+        <tr><td class="method GET">GET</td><td>/carts</td><td>Cart</td><td><span class="badge-done">Done</span></td></tr>
+        <tr><td class="method POST">POST</td><td>/carts/items</td><td>Cart</td><td><span class="badge-done">Done</span></td></tr>
+        <tr><td class="method PATCH">PATCH</td><td>/carts/items</td><td>Cart</td><td><span class="badge-done">Done</span></td></tr>
+        <tr><td class="method DELETE">DELETE</td><td>/carts/items/:productId</td><td>Cart</td><td><span class="badge-done">Done</span></td></tr>
+        <tr><td class="method POST">POST</td><td>/carts/coupon</td><td>Cart</td><td><span class="badge-done">Done</span></td></tr>
+        <tr><td class="method DELETE">DELETE</td><td>/carts/coupon</td><td>Cart</td><td><span class="badge-done">Done</span></td></tr>
+        <tr><td class="method DELETE">DELETE</td><td>/carts/clear</td><td>Cart</td><td><span class="badge-done">Done</span></td></tr>
+
+        <!-- Orders -->
+        <tr><td class="method POST">POST</td><td>/orders</td><td>Orders</td><td><span class="badge-done">Done</span></td></tr>
+        <tr><td class="method GET">GET</td><td>/orders/my</td><td>Orders</td><td><span class="badge-done">Done</span></td></tr>
+        <tr><td class="method GET">GET</td><td>/orders/my/:id</td><td>Orders</td><td><span class="badge-done">Done</span></td></tr>
+        <tr><td class="method PATCH">PATCH</td><td>/my/:id/cancel</td><td>Orders</td><td><span class="badge-done">Done</span></td></tr>
+
+        <!-- Wishlist -->
+        <tr><td class="method GET">GET</td><td>/wishlists/my</td><td>Wishlist</td><td><span class="badge-done">Done</span></td></tr>
+        <tr><td class="method POST">POST</td><td>/wishlists/add/:productId</td><td>Wishlist</td><td><span class="badge-done">Done</span></td></tr>
+        <tr><td class="method DELETE">DELETE</td><td>/wishlists/remove/:productId</td><td>Wishlist</td><td><span class="badge-done">Done</span></td></tr>
+        <tr><td class="method DELETE">DELETE</td><td>/wishlists/clear</td><td>Wishlist</td><td><span class="badge-done">Done</span></td></tr>
+
+        <!-- Payments -->
+        <tr><td class="method POST">POST</td><td>/payments/create-intent</td><td>Payments</td><td><span class="badge-done">Done</span></td></tr>
+        <tr><td class="method POST">POST</td><td>/payments/webhook</td><td>Payments</td><td><span class="badge-done">Done</span></td></tr>
+
+        <!-- Admin -->
+        <tr><td class="method GET">GET</td><td>/admin/orders</td><td>Admin</td><td><span class="badge-done">Done</span></td></tr>
+        <tr><td class="method GET">GET</td><td>/admin/orders/:id</td><td>Admin</td><td><span class="badge-done">Done</span></td></tr>
+        <tr><td class="method PATCH">PATCH</td><td>/admin/orders/:id/status</td><td>Admin</td><td><span class="badge-done">Done</span></td></tr>
+        <tr><td class="method GET">GET</td><td>/admin/carts</td><td>Admin</td><td><span class="badge-done">Done</span></td></tr>
+        <tr><td class="method GET">GET</td><td>/admin/wishlists</td><td>Admin</td><td><span class="badge-done">Done</span></td></tr>
+        <tr><td class="method GET">GET</td><td>/admin/wishlists/stats</td><td>Admin</td><td><span class="badge-done">Done</span></td></tr>
+        <tr><td class="method GET">GET</td><td>/admin/dashboard</td><td>Admin</td><td><span class="badge-done">Done</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>
+<footer class="site-footer">
+  <p>SEF Commerce API · Built with Node.js, Express & MongoDB · SEF Academy 2026</p>
+</footer>
+
+<script>
+  document.getElementById('progressBar').style.width = '100%';
+</script>
+</body>
+</html>

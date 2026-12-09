@@ -1,0 +1,17 @@
+$kind: http-request
+url: "{{baseUrl}}/auth/register/send-otp"
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \  \"username\": \"john_doe\",\r
+
+    \  \"email\": \"john@example.com\",\r
+
+    \  \"password\": \"mypassword123\",\r
+
+    \  \"phone\": \"+201234567890\"\r
+
+    }"
+order: 1000

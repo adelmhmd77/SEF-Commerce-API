@@ -1,9 +1,46 @@
+const mongoose = require("mongoose");
 const Product = require("../models/Product.model.js");
 
 const {
   uploadToCloudinary,
   deleteFromCloudinary,
 } = require("../utils/uploadToCloudinary");
+
+const REVIEW_MODERATOR_ROLES = ["admin"];
+
+const SEARCH_SORT_OPTIONS = {
+  newest: { createdAt: -1 },
+  oldest: { createdAt: 1 },
+  price_asc: { price: 1 },
+  price_desc: { price: -1 },
+  rating: { averageRating: -1 },
+  name: { name: 1 },
+};
+
+const escapeRegex = (value) =>
+  value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+const exactIgnoreCase = (value) =>
+  new RegExp(`^${escapeRegex(value)}$`, "i");
+
+const taskError = (statusCode, message) => {
+  const error = new Error(message);
+  error.statusCode = statusCode;
+  return error;
+};
+
+// تحويل tags سواء وصلت Array أو نص مفصول بفواصل
+const parseTags = (tags) => {
+  if (Array.isArray(tags)) {
+    return tags.map((tag) => String(tag).trim()).filter(Boolean);
+  }
+
+  if (typeof tags === "string") {
+    return tags.split(",").map((tag) => tag.trim()).filter(Boolean);
+  }
+
+  return [];
+};
 
 // تحويل deleteImages سواء وصلت JSON string أو Array
 const parseDeleteImages = (value) => {
@@ -15,7 +52,7 @@ const parseDeleteImages = (value) => {
     try {
       images = JSON.parse(value);
     } catch {
-      throw new Error("deleteImages must be a valid JSON array");
+      throw taskError(400, "deleteImages must be a valid JSON array");
     }
   }
 
@@ -23,15 +60,77 @@ const parseDeleteImages = (value) => {
     !Array.isArray(images) ||
     !images.every((id) => typeof id === "string" && id.trim())
   ) {
-    throw new Error("deleteImages must be an array of public_id strings");
+    throw taskError(
+      400,
+      "deleteImages must be an array of public_id strings"
+    );
   }
 
   return [...new Set(images)];
 };
 
-// تحديث المنتج
-const updateProduct = async (req, res) => {
-  let uploadedImages = [];
+// POST /products - إنشاء منتج
+const createProduct = async (req, res, next) => {
+  const uploadedImages = [];
+  let productCreated = false;
+
+  try {
+    if (!req.files?.length) {
+      throw taskError(400, "At least one product image is required");
+    }
+
+    for (const file of req.files) {
+      const image = await uploadToCloudinary(file.buffer);
+      uploadedImages.push({
+        public_id: image.public_id,
+        url: image.url,
+      });
+    }
+
+    const product = await Product.create({
+      name: req.body.name,
+      shortDescription: req.body.shortDescription,
+      description: req.body.description,
+      price: req.body.price,
+      discountPrice: req.body.discountPrice ?? 0,
+      stock: req.body.stock,
+      sku: req.body.sku || undefined,
+      category: req.body.category,
+      subcategory: req.body.subcategory || undefined,
+      brand: req.body.brand || undefined,
+      tags: parseTags(req.body.tags),
+      featured: req.body.featured ?? false,
+      isActive: req.body.isActive ?? true,
+      images: uploadedImages,
+      createdBy: req.user._id,
+    });
+
+    productCreated = true;
+
+    return res.status(201).json({
+      success: true,
+      data: { product },
+    });
+  } catch (error) {
+    if (!productCreated) {
+      const cleanupResults = await Promise.allSettled(
+        uploadedImages.map((image) => deleteFromCloudinary(image.public_id))
+      );
+
+      cleanupResults
+        .filter((result) => result.status === "rejected")
+        .forEach((result) =>
+          console.error("Image cleanup failed:", result.reason?.message)
+        );
+    }
+
+    return next(error);
+  }
+};
+
+// PUT /products/update/:id - تحديث المنتج
+const updateProduct = async (req, res, next) => {
+  const uploadedImages = [];
   let productSaved = false;
 
   try {
@@ -44,14 +143,11 @@ const updateProduct = async (req, res) => {
       });
     }
 
-    // الصور المطلوب حذفها
     const deleteImages = parseDeleteImages(req.body.deleteImages);
-
-    // التأكد أن الصور تخص المنتج
     const productImageIds = product.images.map((image) => image.public_id);
 
     const invalidImage = deleteImages.some(
-      (id) => !productImageIds.includes(id),
+      (id) => !productImageIds.includes(id)
     );
 
     if (invalidImage) {
@@ -61,9 +157,7 @@ const updateProduct = async (req, res) => {
       });
     }
 
-    // التأكد من وجود صورة واحدة على الأقل بعد التعديل
     const remainingImages = product.images.length - deleteImages.length;
-
     const newImagesCount = req.files?.length || 0;
 
     if (remainingImages + newImagesCount < 1) {
@@ -73,27 +167,19 @@ const updateProduct = async (req, res) => {
       });
     }
 
-    // رفع الصور الجديدة إلى Cloudinary
-    if (req.files?.length) {
-      for (const file of req.files) {
-        const result = await uploadToCloudinary(file.buffer);
-
-        uploadedImages.push({
-          public_id: result.public_id,
-          url: result.url,
-        });
-      }
+    for (const file of req.files || []) {
+      const result = await uploadToCloudinary(file.buffer);
+      uploadedImages.push({
+        public_id: result.public_id,
+        url: result.url,
+      });
     }
 
-    // تعديل الصور الموجودة في المنتج
     product.images = product.images.filter(
-      (image) => !deleteImages.includes(image.public_id),
+      (image) => !deleteImages.includes(image.public_id)
     );
-
-    // إضافة الصور الجديدة
     product.images.push(...uploadedImages);
 
-    // الحقول المسموح بتعديلها
     const allowedFields = [
       "name",
       "shortDescription",
@@ -116,50 +202,46 @@ const updateProduct = async (req, res) => {
       }
     });
 
-    // تحويل tags لو وصلت كنص مفصول بفواصل
-    if (typeof req.body.tags === "string") {
-      product.tags = req.body.tags
-        .split(",")
-        .map((tag) => tag.trim())
-        .filter(Boolean);
+    if (req.body.tags !== undefined) {
+      product.tags = parseTags(req.body.tags);
     }
 
-    // حفظ التعديلات وتشغيل save hooks
     await product.save();
     productSaved = true;
 
-    // حذف الصور القديمة من Cloudinary بعد نجاح الحفظ
-    for (const public_id of deleteImages) {
-      await deleteFromCloudinary(public_id);
-    }
+    // حذف الصور القديمة من Cloudinary بعد نجاح حفظ المنتج
+    const deleteResults = await Promise.allSettled(
+      deleteImages.map((publicId) => deleteFromCloudinary(publicId))
+    );
+
+    const cleanupWarning = deleteResults.some(
+      (result) => result.status === "rejected"
+    );
 
     return res.status(200).json({
       status: "success",
       data: { product },
+      cleanupWarning,
     });
   } catch (error) {
-    // حذف الصور الجديدة لو عملية الحفظ فشلت
     if (!productSaved) {
-      for (const image of uploadedImages) {
-        try {
-          await deleteFromCloudinary(image.public_id);
-        } catch (cleanupError) {
-          console.error("Rollback failed:", cleanupError.message);
-        }
-      }
+      const cleanupResults = await Promise.allSettled(
+        uploadedImages.map((image) => deleteFromCloudinary(image.public_id))
+      );
+
+      cleanupResults
+        .filter((result) => result.status === "rejected")
+        .forEach((result) =>
+          console.error("Rollback failed:", result.reason?.message)
+        );
     }
 
-    const statusCode = error.message.includes("deleteImages") ? 400 : 400;
-
-    return res.status(statusCode).json({
-      status: "error",
-      data: { msg: error.message },
-    });
+    return next(error);
   }
 };
 
-// حذف المنتج
-const deleteProduct = async (req, res) => {
+// DELETE /products/:id - حذف المنتج
+const deleteProduct = async (req, res, next) => {
   try {
     const product = await Product.findById(req.params.id);
 
@@ -175,11 +257,11 @@ const deleteProduct = async (req, res) => {
     await Product.findByIdAndDelete(req.params.id);
 
     const results = await Promise.allSettled(
-      imageIds.map((id) => deleteFromCloudinary(id)),
+      imageIds.map((id) => deleteFromCloudinary(id))
     );
 
     const failedDeletes = results.filter(
-      (result) => result.status === "rejected",
+      (result) => result.status === "rejected"
     );
 
     return res.status(200).json({
@@ -190,34 +272,12 @@ const deleteProduct = async (req, res) => {
       },
     });
   } catch (error) {
-    return res.status(500).json({
-      status: "error",
-      data: { msg: error.message },
-    });
+    return next(error);
   }
 };
 
-// TASK 2 : search, filter, sort and reviews
-const REVIEW_MODERATOR_ROLES = ["admin"];
-const SEARCH_SORT_OPTIONS = {
-  newest: { createdAt: -1 },
-  oldest: { createdAt: 1 },
-  price_asc: { price: 1 },
-  price_desc: { price: -1 },
-  rating: { averageRating: -1 },
-  name: { name: 1 },
-};
-
-const escapeRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-const exactIgnoreCase = (text) => new RegExp(`^${escapeRegex(text)}$`, "i");
-
-const refreshRating = async (product) => {
-  product.calcAverageRating();
-  await product.save({ validateModifiedOnly: true });
-};
-
-// GET /products/search  (public)
-exports.searchProducts = async (req, res, next) => {
+// GET /products/search - البحث والفلترة والترتيب
+const searchProducts = async (req, res, next) => {
   try {
     const {
       q,
@@ -235,7 +295,7 @@ exports.searchProducts = async (req, res, next) => {
     if (
       minPrice !== undefined &&
       maxPrice !== undefined &&
-      minPrice > maxPrice
+      Number(minPrice) > Number(maxPrice)
     ) {
       return res.status(400).json({
         success: false,
@@ -243,86 +303,121 @@ exports.searchProducts = async (req, res, next) => {
       });
     }
 
-    // 1) Filter
     const filter = { isActive: true };
 
     if (q) filter.$text = { $search: q };
     if (category) filter.category = category.trim().toLowerCase();
-    if (subcategory) filter.subcategory = subcategory.trim().toLowerCase();
+
+    if (subcategory) {
+      filter.subcategory = subcategory.trim().toLowerCase();
+    }
+
     if (brand) filter.brand = exactIgnoreCase(brand);
 
     if (tags) {
-      const tagList = tags
-        .split(",")
-        .map((tag) => tag.trim())
-        .filter(Boolean);
-      if (tagList.length) filter.tags = { $in: tagList.map(exactIgnoreCase) };
+      const tagList = parseTags(tags);
+      if (tagList.length) {
+        filter.tags = { $in: tagList.map(exactIgnoreCase) };
+      }
     }
 
     if (minPrice !== undefined || maxPrice !== undefined) {
       filter.price = {};
-      if (minPrice !== undefined) filter.price.$gte = minPrice;
-      if (maxPrice !== undefined) filter.price.$lte = maxPrice;
+      if (minPrice !== undefined) filter.price.$gte = Number(minPrice);
+      if (maxPrice !== undefined) filter.price.$lte = Number(maxPrice);
     }
 
-    // 2) Sort
+    const pageNumber = Math.max(Number.parseInt(page, 10) || 1, 1);
+    const pageLimit = Math.max(Number.parseInt(limit, 10) || 10, 1);
+
     const sortSpec = {};
     if (q) sortSpec.score = { $meta: "textScore" };
-    if (sort) Object.assign(sortSpec, SEARCH_SORT_OPTIONS[sort]);
-    else if (!q) Object.assign(sortSpec, SEARCH_SORT_OPTIONS.newest);
+
+    Object.assign(
+      sortSpec,
+      SEARCH_SORT_OPTIONS[sort] || (q ? {} : SEARCH_SORT_OPTIONS.newest)
+    );
+
     sortSpec._id = 1;
 
-    // 3) Projection
     const projection = { reviews: 0 };
     if (q) projection.score = { $meta: "textScore" };
 
     const [products, total] = await Promise.all([
       Product.find(filter, projection)
         .sort(sortSpec)
-        .skip((page - 1) * limit)
-        .limit(limit),
+        .skip((pageNumber - 1) * pageLimit)
+        .limit(pageLimit),
       Product.countDocuments(filter),
     ]);
 
     return res.status(200).json({
       products,
-      page,
-      pages: Math.ceil(total / limit),
+      page: pageNumber,
+      pages: Math.ceil(total / pageLimit),
       total,
     });
-  } catch (err) {
-    return next(err);
+  } catch (error) {
+    return next(error);
   }
 };
 
-// POST /products/:id/reviews  (protect)
-exports.addReview = async (req, res, next) => {
+// GET /products/:id - جلب منتج واحد
+const getProductById = async (req, res, next) => {
   try {
-    const { id } = req.params;
-    const { rating, comment } = req.body;
-
-    const product = await Product.findOneAndUpdate(
-      { _id: id, "reviews.user": { $ne: req.user._id } },
-      { $push: { reviews: { user: req.user._id, rating, comment } } },
-      { new: true, runValidators: true },
-    );
+    const product = await Product.findOne({
+      _id: req.params.id,
+      isActive: true,
+    }).populate("reviews.user", "username avatar");
 
     if (!product) {
-      const exists = await Product.exists({ _id: id });
-      if (!exists) {
-        return res
-          .status(404)
-          .json({ success: false, message: "Product not found" });
-      }
-      return res.status(400).json({
-        success: false,
-        message: "You have already reviewed this product",
-      });
+      throw taskError(404, "Product not found");
     }
 
-    await refreshRating(product);
+    return res.status(200).json({
+      success: true,
+      data: { product },
+    });
+  } catch (error) {
+    return next(error);
+  }
+};
 
-    const review = product.reviews[product.reviews.length - 1];
+// POST /products/:id/reviews - إضافة تقييم
+const addReview = async (req, res, next) => {
+  let session;
+
+  try {
+    session = await mongoose.startSession();
+    let product;
+    let review;
+
+    await session.withTransaction(async () => {
+      product = await Product.findById(req.params.id).session(session);
+
+      if (!product) {
+        throw taskError(404, "Product not found");
+      }
+
+      const alreadyReviewed = product.reviews.some(
+        (item) => String(item.user) === String(req.user._id)
+      );
+
+      if (alreadyReviewed) {
+        throw taskError(400, "You have already reviewed this product");
+      }
+
+      product.reviews.push({
+        user: req.user._id,
+        rating: req.body.rating,
+        comment: req.body.comment,
+      });
+
+      review = product.reviews[product.reviews.length - 1];
+      product.calcAverageRating();
+
+      await product.save({ session });
+    });
 
     return res.status(201).json({
       success: true,
@@ -331,41 +426,46 @@ exports.addReview = async (req, res, next) => {
       averageRating: product.averageRating,
       numReviews: product.numReviews,
     });
-  } catch (err) {
-    return next(err);
+  } catch (error) {
+    return next(error);
+  } finally {
+    if (session) await session.endSession();
   }
 };
 
-// DELETE /products/:id/reviews/:rid
-exports.deleteReview = async (req, res, next) => {
+// DELETE /products/:id/reviews/:rid - حذف تقييم
+const deleteReview = async (req, res, next) => {
+  let session;
+
   try {
-    const { id, rid } = req.params;
+    session = await mongoose.startSession();
+    let product;
 
-    const product = await Product.findById(id);
-    if (!product) {
-      return res
-        .status(404)
-        .json({ success: false, message: "Product not found" });
-    }
+    await session.withTransaction(async () => {
+      product = await Product.findById(req.params.id).session(session);
 
-    const review = product.reviews.id(rid);
-    if (!review) {
-      return res
-        .status(404)
-        .json({ success: false, message: "Review not found" });
-    }
+      if (!product) {
+        throw taskError(404, "Product not found");
+      }
 
-    const isAuthor = String(review.user) === String(req.user._id);
-    const isModerator = REVIEW_MODERATOR_ROLES.includes(req.user.role);
-    if (!isAuthor && !isModerator) {
-      return res.status(403).json({
-        success: false,
-        message: "You are not allowed to delete this review",
-      });
-    }
+      const review = product.reviews.id(req.params.rid);
 
-    product.reviews.pull(review._id);
-    await refreshRating(product);
+      if (!review) {
+        throw taskError(404, "Review not found");
+      }
+
+      const isAuthor = String(review.user) === String(req.user._id);
+      const isModerator = REVIEW_MODERATOR_ROLES.includes(req.user.role);
+
+      if (!isAuthor && !isModerator) {
+        throw taskError(403, "You are not allowed to delete this review");
+      }
+
+      product.reviews.pull(review._id);
+      product.calcAverageRating();
+
+      await product.save({ session });
+    });
 
     return res.status(200).json({
       success: true,
@@ -373,13 +473,15 @@ exports.deleteReview = async (req, res, next) => {
       averageRating: product.averageRating,
       numReviews: product.numReviews,
     });
-  } catch (err) {
-    return next(err);
+  } catch (error) {
+    return next(error);
+  } finally {
+    if (session) await session.endSession();
   }
 };
 
-// GET /products/:id/reviews
-exports.getProductReviews = async (req, res, next) => {
+// GET /products/:id/reviews - جلب تقييمات المنتج
+const getProductReviews = async (req, res, next) => {
   try {
     const product = await Product.findOne({
       _id: req.params.id,
@@ -389,12 +491,12 @@ exports.getProductReviews = async (req, res, next) => {
       .populate("reviews.user", "username avatar");
 
     if (!product) {
-      return res
-        .status(404)
-        .json({ success: false, message: "Product not found" });
+      throw taskError(404, "Product not found");
     }
 
-    const reviews = [...product.reviews].reverse();
+    const reviews = [...product.reviews].sort(
+      (left, right) => right.createdAt - left.createdAt
+    );
 
     return res.status(200).json({
       success: true,
@@ -402,10 +504,18 @@ exports.getProductReviews = async (req, res, next) => {
       numReviews: product.numReviews,
       reviews,
     });
-  } catch (err) {
-    return next(err);
+  } catch (error) {
+    return next(error);
   }
 };
 
-exports.updateProduct = updateProduct;
-exports.deleteProduct = deleteProduct;
+module.exports = {
+  createProduct,
+  updateProduct,
+  deleteProduct,
+  searchProducts,
+  getProductById,
+  addReview,
+  deleteReview,
+  getProductReviews,
+};

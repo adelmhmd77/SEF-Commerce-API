@@ -1,0 +1,55 @@
+$kind: http-request
+url: "{{baseUrl}}/users/add"
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \  \"success\": true,\r
+
+    \  \"message\": \"string\",\r
+
+    \  \"user\": {\r
+
+    \    \"_id\": \"665f1a2b3c4d5e6f7a8b9c0d\",\r
+
+    \    \"username\": \"john_doe\",\r
+
+    \    \"email\": \"john@example.com\",\r
+
+    \    \"phone\": \"+201234567890\",\r
+
+    \    \"avatar\": \"string\",\r
+
+    \    \"role\": \"customer\",\r
+
+    \    \"addresses\": [\r
+
+    \      {\r
+
+    \        \"country\": \"Egypt\",\r
+
+    \        \"city\": \"Cairo\",\r
+
+    \        \"street\": \"123 Main St\",\r
+
+    \        \"building\": \"B5\",\r
+
+    \        \"postalCode\": \"11511\",\r
+
+    \        \"defaultAddress\": false\r
+
+    \      }\r
+
+    \    ],\r
+
+    \    \"isVerified\": true,\r
+
+    \    \"createdAt\": \"2026-10-26T20:22:10.943Z\",\r
+
+    \    \"updatedAt\": \"2026-10-26T20:22:10.943Z\"\r
+
+    \  }\r
+
+    }"
+order: 2000

@@ -1,0 +1,4 @@
+$kind: http-request
+url: "{{baseUrl}}/auth/change-role"
+method: GET
+order: 9000

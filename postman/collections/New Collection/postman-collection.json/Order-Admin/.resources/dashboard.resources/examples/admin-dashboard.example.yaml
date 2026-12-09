@@ -1,0 +1,194 @@
+$kind: http-example
+request:
+  url: "{{baseUrl}}/admin/dashboard"
+  method: GET
+  headers:
+    Authorization: Bearer                          eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZiMDVlMTk2MmIyMjQxZDY1YjNiZDhjMSIsInJvbGUiOiJhZG1pbiIsImlhdCI6MTc5Njc1OTE0MywiZXhwIjoxNzk5MzUxMTQzfQ.VlOq7OMqOuuV-VukwYdBrv7s7YalU9A3Tm_9fBiLNxg
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    X-Powered-By: Express
+    Access-Control-Allow-Origin: "*"
+    Content-Type: application/json; charset=utf-8
+    Content-Length: "2539"
+    ETag: W/"9eb-1whCnRH4lh72XkFQIDYFJAMhhsw"
+    Date: Tue, 08 Dec 2026 19:58:06 GMT
+    Connection: keep-alive
+    Keep-Alive: timeout=5
+  body:
+    type: json
+    content: |-
+      {
+        "revenue": {
+          "total": 0,
+          "currentMonth": 0,
+          "previousMonth": 0,
+          "growth": null
+        },
+        "orders": {
+          "pending": 1,
+          "confirmed": 0,
+          "processing": 0,
+          "shipped": 1,
+          "delivered": 0,
+          "cancelled": 1,
+          "returned": 0
+        },
+        "topProducts": [
+          {
+            "name": "Gaming Mouse",
+            "image": "https://example.com/1.jpg",
+            "unitsSold": 4,
+            "revenue": 100,
+            "productId": "6addb6f43be8c819edea5711"
+          }
+        ],
+        "dailyRevenue": [
+          {
+            "date": "2026-12-02",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "date": "2026-12-03",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "date": "2026-12-04",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "date": "2026-12-05",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "date": "2026-12-06",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "date": "2026-12-07",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "date": "2026-12-08",
+            "revenue": 0,
+            "orders": 3
+          }
+        ],
+        "recentOrders": [
+          {
+            "_id": "6b182fc4293cdefa0c735708",
+            "user": {
+              "_id": "6ae9a5e4d4a98127286e8726",
+              "username": "manal",
+              "email": "manalfathy620@gmail.com"
+            },
+            "items": [
+              {
+                "product": "6addb6f43be8c819edea5711",
+                "name": "Gaming Mouse",
+                "image": "https://example.com/1.jpg",
+                "price": 25,
+                "quantity": 2
+              }
+            ],
+            "shippingAddress": {
+              "fullName": "Task 5B Test",
+              "phone": "01000000000",
+              "address": "Test street",
+              "city": "Cairo"
+            },
+            "subtotal": 50,
+            "shippingFee": 0,
+            "tax": 0,
+            "discount": 0,
+            "totalPrice": 50,
+            "codFee": 0,
+            "status": "pending",
+            "paymentMethod": "cash",
+            "paymentStatus": "pending",
+            "createdAt": "2026-12-08T16:26:44.653Z",
+            "updatedAt": "2026-12-08T16:26:44.653Z",
+            "__v": 0
+          },
+          {
+            "_id": "6b182fc4293cdefa0c735707",
+            "user": {
+              "_id": "6b182fc3293cdefa0c735704",
+              "username": "Kirollos Test",
+              "email": "akero8064@gmail.com"
+            },
+            "items": [
+              {
+                "product": "6addb6f43be8c819edea5711",
+                "name": "Gaming Mouse",
+                "image": "https://example.com/1.jpg",
+                "price": 25,
+                "quantity": 2
+              }
+            ],
+            "shippingAddress": {
+              "fullName": "Task 5B Test",
+              "phone": "01000000000",
+              "address": "Test street",
+              "city": "Cairo"
+            },
+            "subtotal": 50,
+            "shippingFee": 0,
+            "tax": 0,
+            "discount": 0,
+            "totalPrice": 50,
+            "codFee": 0,
+            "status": "shipped",
+            "paymentMethod": "cash",
+            "paymentStatus": "pending",
+            "createdAt": "2026-12-08T16:26:44.589Z",
+            "updatedAt": "2026-12-08T16:26:44.589Z",
+            "__v": 0
+          },
+          {
+            "_id": "6b182fc4293cdefa0c735706",
+            "user": {
+              "_id": "6b182fc3293cdefa0c735704",
+              "username": "Kirollos Test",
+              "email": "akero8064@gmail.com"
+            },
+            "items": [
+              {
+                "product": "6addb6f43be8c819edea5711",
+                "name": "Gaming Mouse",
+                "image": "https://example.com/1.jpg",
+                "price": 25,
+                "quantity": 2
+              }
+            ],
+            "shippingAddress": {
+              "fullName": "Task 5B Test",
+              "phone": "01000000000",
+              "address": "Test street",
+              "city": "Cairo"
+            },
+            "subtotal": 50,
+            "shippingFee": 0,
+            "tax": 0,
+            "discount": 0,
+            "totalPrice": 50,
+            "codFee": 0,
+            "status": "cancelled",
+            "paymentMethod": "cash",
+            "paymentStatus": "pending",
+            "createdAt": "2026-12-08T16:26:44.509Z",
+            "updatedAt": "2026-12-08T16:34:14.769Z",
+            "__v": 0,
+            "cancelledAt": "2026-12-08T16:34:14.761Z"
+          }
+        ],
+        "totalCustomers": 2
+      }
+order: 2000

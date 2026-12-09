@@ -1,0 +1,26 @@
+$kind: http-example
+request:
+  url: "{{baseUrl}}/admin/dashboard"
+  method: GET
+  headers:
+    Authorization: Bearer                          eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZiMDVlMTk2MmIyMjQxZDY1YjNiZDhjMSIsInJvbGUiOiJhZG1pbiIsImlhdCI6MTc5Njc1OTE0MywiZXhwIjoxNzk5MzUxMTQzfQ.VlOq7OMqOuuV-VukwYdBrv7s7YalU9A3Tm_9fBiLNxg
+response:
+  statusCode: 403
+  statusText: Forbidden
+  headers:
+    X-Powered-By: Express
+    Access-Control-Allow-Origin: "*"
+    Content-Type: application/json; charset=utf-8
+    Content-Length: "47"
+    ETag: W/"2f-lc9UENYZzcKLlbpsHBIYpDkOXQs"
+    Date: Tue, 08 Dec 2026 19:56:40 GMT
+    Connection: keep-alive
+    Keep-Alive: timeout=5
+  body:
+    type: json
+    content: |-
+      {
+        "success": false,
+        "message": "Admin access only"
+      }
+order: 1000

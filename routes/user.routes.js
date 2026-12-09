@@ -12,15 +12,21 @@ const {
   updateUser,
   updateProfile,
   deleteUser,
-  updateUserRole
+  updateUserRole,
+  changePassword
 } = require("../controllers/user.controller");
 
-const { updateProfileSchema, addUserSchema } = require("../validation/user.validation");
+const {
+  updateProfileSchema,
+  addUserSchema,
+  changePasswordSchema
+} = require("../validation/user.validation");
 
 
 router.post("/add", protect, protectOwnerAccount, validate(addUserSchema), addUser);
 router.get("/all", protect, protectOwnerAccount, getAllUsers);
 router.patch("/profile", protect, validate(updateProfileSchema), updateProfile);
+router.patch("/change-password", protect, validate(changePasswordSchema), changePassword);
 router.get("/:id", protect, protectOwnerAccount, getUserById);
 router.patch("/:id", protect, protectOwnerAccount, updateUser);
 router.patch("/:id/role", protect, protectOwnerAccount, updateUserRole);

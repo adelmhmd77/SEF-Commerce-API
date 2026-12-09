@@ -1,0 +1,4 @@
+$kind: http-request
+url: "{{baseUrl}}/orders/admin/{id}"
+method: GET
+order: 4000

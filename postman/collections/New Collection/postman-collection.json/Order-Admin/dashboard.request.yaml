@@ -1,0 +1,5 @@
+$kind: http-request
+url: "{{baseUrl}}/orders/admin/dashboard"
+method: GET
+examples: .resources/dashboard.resources/examples
+order: 1000

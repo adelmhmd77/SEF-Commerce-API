@@ -4,87 +4,28 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>SEF Commerce API - Team</title>
-<style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    font-family: system-ui, -apple-system, sans-serif;
-    background: #f8f9fa;
-    color: #222;
-    line-height: 1.6;
-  }
-  .container { max-width: 1100px; margin: 0 auto; padding: 3rem 1.5rem; }
-  header { text-align: center; margin-bottom: 3rem; }
-  h1 { font-size: 2.5rem; font-weight: 700; color: #1a1a2e; margin-bottom: .5rem; }
-  .subtitle { color: #666; font-size: 1.1rem; }
-  .team-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-    gap: 1.5rem;
-  }
-  .card {
-    background: #fff;
-    border-radius: 16px;
-    padding: 1.5rem;
-    box-shadow: 0 4px 20px rgba(0,0,0,.06);
-    transition: transform .2s, box-shadow .2s;
-    text-align: center;
-  }
-  .card:hover { transform: translateY(-4px); box-shadow: 0 8px 30px rgba(0,0,0,.1); }
-  .avatar {
-    width: 100px;
-    height: 100px;
-    border-radius: 50%;
-    object-fit: cover;
-    border: 3px solid #eef;
-    margin-bottom: 1rem;
-  }
-  .name { font-size: 1.25rem; font-weight: 600; color: #1a1a2e; margin-bottom: .25rem; }
-  .role { color: #667eea; font-weight: 500; font-size: .9rem; margin-bottom: 1rem; }
-  .links { display: flex; justify-content: center; gap: .75rem; flex-wrap: wrap; }
-  .link {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 40px;
-    height: 40px;
-    border-radius: 10px;
-    background: #f0f0f5;
-    color: #444;
-    text-decoration: none;
-    transition: all .2s;
-  }
-  .link:hover { background: #667eea; color: #fff; transform: scale(1.1); }
-  .link svg { width: 20px; height: 20px; }
-  .badge {
-    display: inline-block;
-    padding: .25rem .75rem;
-    border-radius: 999px;
-    font-size: .75rem;
-    font-weight: 600;
-    background: #eef;
-    color: #667eea;
-    margin-top: .75rem;
-  }
-  footer { text-align: center; margin-top: 3rem; color: #999; font-size: .9rem; }
-  @media (max-width: 600px) {
-    h1 { font-size: 2rem; }
-    .team-grid { grid-template-columns: 1fr; }
-  }
-</style>
+<link rel="stylesheet" href="theme.css" />
 </head>
 <body>
+<header class="site-header">
+  <div class="nav-inner">
+    <a class="brand" href="/" aria-label="SEF Commerce home"><span class="brand-mark">S</span><span>SEF Commerce</span></a>
+    <nav class="site-nav" aria-label="Main navigation">
+      <a href="/">Overview</a><a href="/progress">Progress</a><a href="/team" aria-current="page">Team</a><a href="/test">API Lab</a>
+    </nav>
+  </div>
+</header>
 <div class="container">
-  <header>
-    <h1>Our Team</h1>
-    <p class="subtitle">SEF Commerce API — SEF Academy Training Program</p>
+  <header class="page-hero">
+    <p class="eyebrow">The people behind the build</p>
+    <h1>Meet our team</h1>
+    <p class="subtitle">Different minds, one shared build. Get to know the people bringing SEF Commerce to life.</p>
   </header>
 
-  <div class="team-grid" id="teamGrid"></div>
+  <section class="team-grid" id="teamGrid" aria-label="SEF Commerce project team"></section>
 
-  <footer>
-    Built with Node.js, Express & MongoDB · SEF Academy 2026
-  </footer>
 </div>
+<footer class="site-footer"><p>SEF Commerce API · Built with Node.js, Express & MongoDB · SEF Academy 2026</p></footer>
 
 <script>
 const team = [
@@ -171,6 +112,42 @@ const team = [
     github: "https://github.com/hzjumana27-star",
     whatsapp: "https://wa.me/201141018296",
     img: "",
+  },
+  {
+    id: 8,
+    name: "Tasneem Muhammad",
+    role: "Developer",
+    website: "",
+    instagram: "",
+    facebook: "",
+    linkedin: "https://www.linkedin.com/in/tasneem-muhammad/",
+    github: "https://github.com/tasneem-muhammad",
+    whatsapp: "https://wa.me/201141003799",
+    img: "",
+  },
+  {
+    id: 9,
+    name: "Osama Ahmed",
+    role: "Developer",
+    website: "",
+    instagram: "https://www.instagram.com/os_ah22?bqrl=YWcyYXp4enFwdmRl",
+    facebook: "https://www.facebook.com/share/1GCmzS4LxW/",
+    linkedin: "https://www.linkedin.com/in/osama-ahmed-a5b073385?utm_source=share_via&utm_content=profile&utm_medium=member_android",
+    github: "https://github.com/OsamaAhmed444",
+    whatsapp: "",
+    img: "",
+  },
+  {
+    id: 10,
+    name: "Safaa Ahmed",
+    role: "Developer",
+    website: "",
+    instagram: "https://www.instagram.com/safaa2000.ahmed?stkn=MTBrdXNjNnB3bXdjdg==",
+    facebook: "https://www.facebook.com/share/1EgeZMKPAd/",
+    linkedin: "https://www.linkedin.com/in/safaa-ahmed1?utm_source=share_via&utm_content=profile&utm_medium=member_android",
+    github: "https://github.com/safaaa2024",
+    whatsapp: "https://wa.me/201060524376",
+    img: "/safaa.jpeg",
   }
 ];
 
@@ -185,8 +162,8 @@ const icons = {
 
 const grid = document.getElementById('teamGrid');
 team.forEach(member => {
-  const card = document.createElement('div');
-  card.className = 'card';
+  const card = document.createElement('article');
+  card.className = `team-tile${member.img ? ' has-photo' : ' no-photo'}`;
   const links = [];
   if (member.website) links.push({href: member.website, icon: icons.website, title: 'Website'});
   if (member.github) links.push({href: member.github, icon: icons.github, title: 'GitHub'});
@@ -194,15 +171,22 @@ team.forEach(member => {
   if (member.instagram) links.push({href: member.instagram, icon: icons.instagram, title: 'Instagram'});
   if (member.facebook) links.push({href: member.facebook, icon: icons.facebook, title: 'Facebook'});
   if (member.whatsapp) links.push({href: member.whatsapp, icon: icons.whatsapp, title: 'WhatsApp'});
-  
+  const initials = member.name.split(/\s+/).map(part => part[0]).join('');
+
   card.innerHTML = `
-    <img src="${member.img}" alt="${member.name}" class="avatar" onerror="this.src='https://ui-avatars.com/api/?name=${encodeURIComponent(member.name)}&background=667eea&color=fff'">
-    <div class="name">${member.name}</div>
-    <div class="role">${member.role}</div>
-    <div class="links">
-      ${links.map(l => `<a href="${l.href}" target="_blank" rel="noopener noreferrer" class="link" title="${l.title}">${l.icon}</a>`).join('')}
+    ${member.img
+      ? `<img src="${member.img}" alt="${member.name}" class="team-photo" loading="lazy" onerror="this.hidden=true;this.parentElement.classList.remove('has-photo');this.parentElement.classList.add('no-photo')">`
+      : ''}
+    <div class="team-initials" aria-hidden="true">${initials}</div>
+    <div class="team-overlay">
+      <div class="team-copy">
+        <p class="team-role">${member.role}</p>
+        <h2 class="team-name">${member.name}</h2>
+      </div>
+      <div class="team-links">
+        ${links.map(l => `<a href="${l.href}" target="_blank" rel="noopener noreferrer" class="team-link" aria-label="${l.title} for ${member.name}" title="${l.title}">${l.icon}</a>`).join('')}
+      </div>
     </div>
-    <span class="badge">SEF Academy</span>
   `;
   grid.appendChild(card);
 });
