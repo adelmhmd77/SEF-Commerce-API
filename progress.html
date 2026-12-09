@@ -57,14 +57,14 @@
   <div class="progress-section">
     <div class="progress-header">
       <span class="progress-title">Overall Project Completion</span>
-      <span class="progress-percent">93%</span>
+      <span class="progress-percent">100%</span>
     </div>
     <div class="progress-bar-container">
       <div class="progress-bar" id="progressBar"></div>
     </div>
     <div class="progress-details">
-      <span><strong>40 / 43</strong> endpoints implemented</span>
-      <span><strong>3</strong> endpoints pending (product reviews)</span>
+      <span><strong>43 / 43</strong> endpoints implemented</span>
+      <span><strong>0</strong> endpoints pending</span>
       <span><strong>4 / 4</strong> weeks substantially complete</span>
     </div>
   </div>
@@ -92,13 +92,13 @@
     </div>
     <div class="week-card">
       <div class="week-title">Week 3: Products, Cart, Wishlist</div>
-      <div class="week-percent">92%</div>
+      <div class="week-percent">100%</div>
       <div class="week-items">
         <div>&#10003; Cart + coupons + stock</div>
         <div>&#10003; Wishlist endpoints</div>
         <div>&#10003; Product CRUD + Cloudinary upload</div>
         <div>&#10003; Product search & filters</div>
-        <div>&#10007; Product reviews (3 endpoints)</div>
+        <div>&#10003; Product reviews (3 endpoints)</div>
       </div>
     </div>
     <div class="week-card">
@@ -151,9 +151,9 @@
         <tr><td class="method POST">POST</td><td>/products</td><td>Products</td><td><span class="badge-done">Done</span></td></tr>
         <tr><td class="method PUT">PUT</td><td>/products/update/:id</td><td>Products</td><td><span class="badge-done">Done</span></td></tr>
         <tr><td class="method DELETE">DELETE</td><td>/products/:id</td><td>Products</td><td><span class="badge-done">Done</span></td></tr>
-        <tr><td class="method POST">POST</td><td>/products/:id/reviews</td><td>Products</td><td><span class="badge-missing">Missing</span></td></tr>
-        <tr><td class="method DELETE">DELETE</td><td>/products/:id/reviews/:rid</td><td>Products</td><td><span class="badge-missing">Missing</span></td></tr>
-        <tr><td class="method GET">GET</td><td>/products/:id/reviews</td><td>Products</td><td><span class="badge-missing">Missing</span></td></tr>
+        <tr><td class="method POST">POST</td><td>/products/:id/reviews</td><td>Products</td><td><span class="badge-done">Done</span></td></tr>
+        <tr><td class="method DELETE">DELETE</td><td>/products/:id/reviews/:rid</td><td>Products</td><td><span class="badge-done">Done</span></td></tr>
+        <tr><td class="method GET">GET</td><td>/products/:id/reviews</td><td>Products</td><td><span class="badge-done">Done</span></td></tr>
 
         <!-- Cart -->
         <tr><td class="method GET">GET</td><td>/carts</td><td>Cart</td><td><span class="badge-done">Done</span></td></tr>
@@ -198,7 +198,7 @@
 </div>
 
 <script>
-  document.getElementById('progressBar').style.width = '93%';
+  document.getElementById('progressBar').style.width = '100%';
 </script>
 </body>
 </html>
