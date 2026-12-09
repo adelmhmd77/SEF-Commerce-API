@@ -26,6 +26,7 @@ const upload = require("../middleware/upload.middleware");
 
 // Task 2: /search goes above /:id.
 router.get("/search", validate(searchProductsQuerySchema), searchProducts);
+router.get("/", validate(searchProductsQuerySchema), searchProducts);
 
 const productIdParams = Joi.object({
   id: Joi.string().hex().length(24).required(),
