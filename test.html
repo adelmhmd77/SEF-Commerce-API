@@ -90,9 +90,15 @@
 
     <div class="endpoint-card">
       <div class="endpoint-header"><span class="method POST">POST</span><span class="path">/auth/register/send-otp</span></div>
+      <label>Username</label>
+      <input type="text" id="reg-username" placeholder="john_doe" />
       <label>Email</label>
       <input type="email" id="reg-email" placeholder="user@example.com" />
-      <button onclick="callApi('POST','/auth/register/send-otp',{email:document.getElementById('reg-email').value},'reg-result')">Send OTP</button>
+      <label>Password</label>
+      <input type="password" id="reg-password" placeholder="password" />
+      <label>Phone (optional)</label>
+      <input type="text" id="reg-phone" placeholder="+1234567890" />
+      <button onclick="callApi('POST','/auth/register/send-otp',{username:document.getElementById('reg-username').value,email:document.getElementById('reg-email').value,password:document.getElementById('reg-password').value,phone:document.getElementById('reg-phone').value},'reg-result')">Send OTP</button>
       <div id="reg-result" class="result"><div class="result-title">Response:</div></div>
     </div>
 
