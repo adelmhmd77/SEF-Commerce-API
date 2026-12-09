@@ -1,4 +1,4 @@
-const { mailtrapClient, sender } = require('../config/mailtrap');
+const { transporter, sender } = require('../config/nodemailer');
 
 const {
   orderConfirmationEmail,
@@ -8,17 +8,14 @@ const {
 // Base email function used by all email helpers.
 const sendEmail = async ({ to, subject, text, html }) => {
   try {
-    const recipients = (Array.isArray(to) ? to : [to]).map((recipient) => (
-      typeof recipient === 'string' ? { email: recipient } : recipient
-    ));
+    const recipients = Array.isArray(to) ? to : [to];
 
-    return await mailtrapClient.send({
-      from: sender,
-      to: recipients,
+    return await transporter.sendMail({
+      from: `"${sender.name}" <${sender.email}>`,
+      to: recipients.join(', '),
       subject,
       text,
       html,
-      category: 'SEF Commerce',
     });
   } catch (error) {
     console.error('Email send failed:', error.message);
