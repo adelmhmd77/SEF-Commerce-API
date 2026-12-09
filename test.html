@@ -4,66 +4,22 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>SEF Commerce API - Test Page</title>
-<style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: system-ui, -apple-system, sans-serif; background: #f8f9fa; color: #222; line-height: 1.6; }
-  .container { max-width: 1400px; margin: 0 auto; padding: 1.5rem; }
-  header { text-align: center; margin-bottom: 2rem; }
-  h1 { font-size: 1.75rem; font-weight: 700; color: #1a1a2e; margin-bottom: 0.5rem; }
-  .subtitle { color: #666; font-size: 1rem; }
-
-  .tabs { display: flex; gap: 0.5rem; overflow-x: auto; margin-bottom: 1.5rem; padding-bottom: 0.5rem; border-bottom: 2px solid #ddd; }
-  .tab { padding: 0.6rem 1rem; background: #fff; border: 1px solid #ddd; border-radius: 6px; cursor: pointer; font-size: 0.9rem; font-weight: 600; color: #555; transition: all 0.2s; white-space: nowrap; }
-  .tab:hover { background: #f0f0f0; color: #667eea; border-color: #667eea; }
-  .tab.active { background: #667eea; color: #fff; border-color: #667eea; }
-
-  .tab-content { display: none; background: #fff; border-radius: 12px; padding: 1.5rem; box-shadow: 0 4px 20px rgba(0,0,0,0.06); margin-bottom: 1.5rem; }
-  .tab-content.active { display: block; }
-
-  h2 { font-size: 1.25rem; color: #1a1a2e; margin-bottom: 1rem; border-bottom: 2px solid #eef; padding-bottom: 0.5rem; }
-  h3 { font-size: 1rem; color: #444; margin: 1.5rem 0 0.75rem; }
-
-  .endpoint-card { background: #fbfbfb; border: 1px solid #eee; border-radius: 8px; padding: 1rem; margin-bottom: 1rem; }
-  .endpoint-header { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem; flex-wrap: wrap; }
-  .method { font-weight: 700; font-family: monospace; font-size: 0.85rem; padding: 0.2rem 0.5rem; border-radius: 4px; }
-  .GET { background: #d4edda; color: #155724; }
-  .POST { background: #d1ecf1; color: #0c5460; }
-  .PUT { background: #fff3cd; color: #856404; }
-  .PATCH { background: #f8d7da; color: #721c24; }
-  .DELETE { background: #f5c6cb; color: #721c24; }
-  .path { font-weight: 600; font-family: monospace; font-size: 0.9rem; color: #1a1a2e; }
-
-  label { display: block; font-size: 0.85rem; font-weight: 600; margin: 0.5rem 0 0.25rem; color: #444; }
-  input, select, textarea { width: 100%; padding: 0.5rem; border: 1px solid #ccc; border-radius: 4px; font-size: 0.9rem; margin-bottom: 0.5rem; }
-  textarea { min-height: 80px; resize: vertical; font-family: monospace; }
-  button { padding: 0.6rem 1.2rem; background: #667eea; color: #fff; border: none; border-radius: 4px; cursor: pointer; font-weight: 600; font-size: 0.9rem; margin-top: 0.5rem; }
-  button:hover { background: #5568d3; }
-  button:disabled { background: #ccc; cursor: not-allowed; }
-
-  .auth-token { background: #fff3cd; border: 1px solid #ffeaa7; border-radius: 6px; padding: 0.75rem; margin-bottom: 1rem; font-size: 0.85rem; }
-  .auth-token label { margin-bottom: 0.25rem; }
-
-  .result { margin-top: 1rem; padding: 1rem; background: #f8f9fa; border: 1px solid #eee; border-radius: 6px; font-family: monospace; font-size: 0.85rem; max-height: 400px; overflow-y: auto; white-space: pre-wrap; display: none; }
-  .result.show { display: block; }
-  .result-title { font-weight: 600; margin-bottom: 0.5rem; color: #1a1a2e; }
-
-  .btn-small { padding: 0.3rem 0.6rem; font-size: 0.8rem; }
-  .file-input { font-size: 0.85rem; }
-
-  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
-  @media (max-width: 768px) { .grid-2 { grid-template-columns: 1fr; } .container { padding: 1rem; } }
-
-  .copy-btn { background: #28a745; margin-left: 0.5rem; }
-  .copy-btn:hover { background: #218838; }
-
-  .note { font-size: 0.8rem; color: #666; font-style: italic; }
-</style>
+<link rel="stylesheet" href="theme.css" />
 </head>
 <body>
-<div class="container">
-  <header>
+<header class="site-header">
+  <div class="nav-inner">
+    <a class="brand" href="/" aria-label="SEF Commerce home"><span class="brand-mark">S</span><span>SEF Commerce</span></a>
+    <nav class="site-nav" aria-label="Main navigation">
+      <a href="/">Overview</a><a href="/progress">Progress</a><a href="/team">Team</a><a href="/test" aria-current="page">API Lab</a>
+    </nav>
+  </div>
+</header>
+<div class="container test-page">
+  <header class="page-hero">
+    <p class="eyebrow">Explore the endpoints</p>
     <h1>SEF Commerce API - Test Page</h1>
-    <p class="subtitle">Temporary frontend testing page - http://localhost:5000</p>
+    <p class="subtitle">A hands-on lab for sending requests and inspecting API responses. Connect to your running local server at http://localhost:5000.</p>
   </header>
 
   <div class="auth-token">
@@ -609,5 +565,6 @@
     }
   }
 </script>
+<footer class="site-footer"><p>SEF Commerce API · Built with Node.js, Express & MongoDB · SEF Academy 2026</p></footer>
 </body>
 </html>
