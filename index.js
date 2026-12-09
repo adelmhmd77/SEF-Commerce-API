@@ -40,6 +40,11 @@ app.get('/team', (req, res) => {
   res.sendFile('/run/media/adelmohammed/Programming/SEF-Commerce-API/team.html');
 });
 
+// Test page
+app.get('/test', (req, res) => {
+  res.sendFile('/run/media/adelmohammed/Programming/SEF-Commerce-API/test.html');
+});
+
 // Progress page
 app.get('/progress', (req, res) => {
   res.sendFile('/run/media/adelmohammed/Programming/SEF-Commerce-API/progress.html');
@@ -110,6 +115,7 @@ app.get('/', (req, res) => {
 <tr><td class="method GET">GET</td><td><code>http://localhost:5000/admin/wishlists/stats</code></td><td>Top 10 wishlisted products (admin)</td></tr>
 <tr><td class="method GET">GET</td><td><code>http://localhost:5000/admin/dashboard</code></td><td>Admin dashboard stats (admin)</td></tr>
 <tr><td class="method GET">GET</td><td><code>http://localhost:5000/progress</code></td><td>Project progress page</td></tr>
+<tr><td class="method GET">GET</td><td><code>http://localhost:5000/test</code></td><td>API testing page for frontend</td></tr>
 </table>
 </body>
 </html>`);

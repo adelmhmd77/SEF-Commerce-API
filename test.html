@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SEF Commerce API - Test Page</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, -apple-system, sans-serif; background: #f8f9fa; color: #222; line-height: 1.6; }
+  .container { max-width: 1400px; margin: 0 auto; padding: 1.5rem; }
+  header { text-align: center; margin-bottom: 2rem; }
+  h1 { font-size: 1.75rem; font-weight: 700; color: #1a1a2e; margin-bottom: 0.5rem; }
+  .subtitle { color: #666; font-size: 1rem; }
+
+  .tabs { display: flex; gap: 0.5rem; overflow-x: auto; margin-bottom: 1.5rem; padding-bottom: 0.5rem; border-bottom: 2px solid #ddd; }
+  .tab { padding: 0.6rem 1rem; background: #fff; border: 1px solid #ddd; border-radius: 6px; cursor: pointer; font-size: 0.9rem; font-weight: 600; color: #555; transition: all 0.2s; white-space: nowrap; }
+  .tab:hover { background: #f0f0f0; color: #667eea; border-color: #667eea; }
+  .tab.active { background: #667eea; color: #fff; border-color: #667eea; }
+
+  .tab-content { display: none; background: #fff; border-radius: 12px; padding: 1.5rem; box-shadow: 0 4px 20px rgba(0,0,0,0.06); margin-bottom: 1.5rem; }
+  .tab-content.active { display: block; }
+
+  h2 { font-size: 1.25rem; color: #1a1a2e; margin-bottom: 1rem; border-bottom: 2px solid #eef; padding-bottom: 0.5rem; }
+  h3 { font-size: 1rem; color: #444; margin: 1.5rem 0 0.75rem; }
+
+  .endpoint-card { background: #fbfbfb; border: 1px solid #eee; border-radius: 8px; padding: 1rem; margin-bottom: 1rem; }
+  .endpoint-header { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem; flex-wrap: wrap; }
+  .method { font-weight: 700; font-family: monospace; font-size: 0.85rem; padding: 0.2rem 0.5rem; border-radius: 4px; }
+  .GET { background: #d4edda; color: #155724; }
+  .POST { background: #d1ecf1; color: #0c5460; }
+  .PUT { background: #fff3cd; color: #856404; }
+  .PATCH { background: #f8d7da; color: #721c24; }
+  .DELETE { background: #f5c6cb; color: #721c24; }
+  .path { font-weight: 600; font-family: monospace; font-size: 0.9rem; color: #1a1a2e; }
+
+  label { display: block; font-size: 0.85rem; font-weight: 600; margin: 0.5rem 0 0.25rem; color: #444; }
+  input, select, textarea { width: 100%; padding: 0.5rem; border: 1px solid #ccc; border-radius: 4px; font-size: 0.9rem; margin-bottom: 0.5rem; }
+  textarea { min-height: 80px; resize: vertical; font-family: monospace; }
+  button { padding: 0.6rem 1.2rem; background: #667eea; color: #fff; border: none; border-radius: 4px; cursor: pointer; font-weight: 600; font-size: 0.9rem; margin-top: 0.5rem; }
+  button:hover { background: #5568d3; }
+  button:disabled { background: #ccc; cursor: not-allowed; }
+
+  .auth-token { background: #fff3cd; border: 1px solid #ffeaa7; border-radius: 6px; padding: 0.75rem; margin-bottom: 1rem; font-size: 0.85rem; }
+  .auth-token label { margin-bottom: 0.25rem; }
+
+  .result { margin-top: 1rem; padding: 1rem; background: #f8f9fa; border: 1px solid #eee; border-radius: 6px; font-family: monospace; font-size: 0.85rem; max-height: 400px; overflow-y: auto; white-space: pre-wrap; display: none; }
+  .result.show { display: block; }
+  .result-title { font-weight: 600; margin-bottom: 0.5rem; color: #1a1a2e; }
+
+  .btn-small { padding: 0.3rem 0.6rem; font-size: 0.8rem; }
+  .file-input { font-size: 0.85rem; }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  @media (max-width: 768px) { .grid-2 { grid-template-columns: 1fr; } .container { padding: 1rem; } }
+
+  .copy-btn { background: #28a745; margin-left: 0.5rem; }
+  .copy-btn:hover { background: #218838; }
+
+  .note { font-size: 0.8rem; color: #666; font-style: italic; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>SEF Commerce API - Test Page</h1>
+    <p class="subtitle">Temporary frontend testing page - http://localhost:5000</p>
+  </header>
+
+  <div class="auth-token">
+    <label for="authToken">Auth Token (JWT):</label>
+    <input type="text" id="authToken" placeholder="Paste your JWT token here" />
+    <p class="note">Get a token from Login (/auth/login). Required for protected routes.</p>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="openTab(event, 'auth')">Auth</button>
+    <button class="tab" onclick="openTab(event, 'users')">Users</button>
+    <button class="tab" onclick="openTab(event, 'products')">Products</button>
+    <button class="tab" onclick="openTab(event, 'cart')">Cart</button>
+    <button class="tab" onclick="openTab(event, 'wishlist')">Wishlist</button>
+    <button class="tab" onclick="openTab(event, 'orders')">Orders</button>
+    <button class="tab" onclick="openTab(event, 'payments')">Payments</button>
+    <button class="tab" onclick="openTab(event, 'admin')">Admin</button>
+    <button class="tab" onclick="openTab(event, 'misc')">Misc</button>
+  </div>
+
+  <!-- AUTH -->
+  <div id="auth" class="tab-content active">
+    <h2>Authentication</h2>
+
+    <div class="endpoint-card">
+      <div class="endpoint-header"><span class="method POST">POST</span><span class="path">/auth/register/send-otp</span></div>
+      <label>Email</label>
+      <input type="email" id="reg-email" placeholder="user@example.com" />
+      <button onclick="callApi('POST','/auth/register/send-otp',{email:document.getElementById('reg-email').value},'reg-result')">Send OTP</button>
+      <div id="reg-result" class="result"><div class="result-title">Response:</div></div>
+    </div>
+
+    <div class="endpoint-card">
+      <div class="endpoint-header"><span class="method POST">POST</span><span class="path">/auth/verify-otp</span></div>
+      <label>Email</label><input type="email" id="v-email" placeholder="user@example.com" />
+      <label>OTP Code</label><input type="text" id="v-otp" placeholder="123456" />
+      <button onclick="callApi('POST','/auth/verify-otp',{email:document.getElementById('v-email').value,otp:document.getElementById('v-otp').value},'verify-result')">Verify OTP</button>
+      <div id="verify-result" class="result"><div class="result-title">Response:</div></div>
+    </div>
+
+    <div class="endpoint-card">
+      <div class="endpoint-header"><span class="method POST">POST</span><span class="path">/auth/login</span></div>
+      <label>Email</label><input type="email" id="l-email" placeholder="user@example.com" />
+      <label>Password</label><input type="password" id="l-pass" placeholder="password" />
+      <button onclick="callApi('POST','/auth/login',{email:document.getElementById('l-email').value,password:document.getElementById('l-pass').value},'login-result',true)">Login</button>
+      <div id="login-result" class="result"><div class="result-title">Response:</div></div>
+    </div>
+
+    <div class="endpoint-card">
+      <div class="endpoint-header"><span class="method POST">POST</span><span class="path">/auth/logout</span></div>
+      <button onclick="callApi('POST','/auth/logout',{},'logout-result',true)">Logout</button>
+      <div id="logout-result" class="result"><div class="result-title">Response:</div></div>
+    </div>
+
+    <div class="endpoint-card">
+      <div class="endpoint-header"><span class="method GET">GET</span><span class="path">/auth/me</span></div>
+      <button onclick="callApi('GET','/auth/me',null,'me-result',true)">Get Current User</button>
+      <div id="me-result" class="result"><div class="result-title">Response:</div></div>
+    </div>
+
+    <div class="endpoint-card">
+      <div class="endpoint-header"><span class="method POST">POST</span><span class="path">/auth/forgot-password/send-otp</span></div>
+      <label>Email</label><input type="email" id="fp-email" placeholder="user@example.com" />
+      <button onclick="callApi('POST','/auth/forgot-password/send-otp',{email:document.getElementById('fp-email').value},'fp-result')">Send Reset OTP</button>
+      <div id="fp-result" class="result"><div class="result-title">Response:</div></div>
+    </div>
+
+    <div class="endpoint-card">
+      <div class="endpoint-header"><span class="method POST">POST</span><span class="path">/auth/forgot-password/verify-otp</span></div>
+      <label>Email</label><input type="email" id="fv-email" placeholder="user@example.com" />
+      <label>OTP Code</label><input type="text" id="fv-otp" placeholder="123456" />
+      <label>New Password</label><input type="password" id="fv-newpass" placeholder="new password" />
+      <button onclick="callApi('POST','/auth/forgot-password/verify-otp',{email:document.getElementById('fv-email').value,otp:document.getElementById('fv-otp').value,newPassword:document.getElementById('fv-newpass').value},'fv-result')">Reset Password</button>
+      <div id="fv-result" class="result"><div class="result-title">Response:</div></div>
+    </div>
+  </div>
+
+  <!-- USERS -->
+  <div id="users" class="tab-content">
+    <h2>Users</h2>
+
+    <div class="endpoint-card">
+      <div class="endpoint-header"><span class="method POST">POST</span><span class="path">/users/add</span></div>
+      <label>Name</label><input type="text" id="u-name" />
+      <label>Email</label><input type="email" id="u-email" />
+      <label>Password</label><input type="password" id="u-pass" />
+      <label>Role</label><select id="u-role"><option>customer</option><option>admin</option></select>
+      <button onclick="callApi('POST','/users/add',{name:document.getElementById('u-name').value,email:document.getElementById('u-email').value,password:document.getElementById('u-pass').value,role:document.getElementById('u-role').value},'u-add-result',true)">Add User</button>
+      <div id="u-add-result" class="result"><div class="result-title">Response:</div></div>
+    </div>
+
+    <div class="endpoint-card">
+      <div class="endpoint-header"><span class="method GET">GET</span><span class="path">/users/all</span></div>
+      <button onclick="callApi('GET','/users/all',null,'u-all-result',true)">Get All Users</button>
+      <div id="u-all-result" class="result"><div class="result-title">Response:</div></div>
+    </div>
+
+    <div class="endpoint-card">
+      <div class="endpoint-header"><span class="method GET">GET</span><span class="path">/users/:id</span></div>
+      <label>User ID</label><input type="text" id="u-id" placeholder="Mongo ObjectId" />
+      <button onclick="callApi('GET','/users/'+document.getElementById('u-id').value,null,'u-one-result',true)">Get User</button>
+      <div id="u-one-result" class="result"><div class="result-title">Response:</div></div>
+    </div>
+
+    <div class="endpoint-card">
+      <div class="endpoint-header"><span class="method PATCH">PATCH</span><span class="path">/users/profile</span></div>
+      <label>Name</label><input type="text" id="up-name" />
+      <label>Email</label><input type="email" id="up-email" />
+      <button onclick="callApi('PATCH','/users/profile',{name:document.getElementById('up-name').value,email:document.getElementById('up-email').value},'up-result',true)">Update Profile</button>
+      <div id="up-result" class="result"><div class="result-title">Response:</div></div>
+    </div>
+
+    <div class="endpoint-card">
+      <div class="endpoint-header"><span class="method PATCH">PATCH</span><span class="path">/users/change-password</span></div>
+      <label>Current Password</label><input type="password" id="cp-current" />
+      <label>New Password</label><input type="password" id="cp-new" />
+      <button onclick="callApi('PATCH','/users/change-password',{currentPassword:document.getElementById('cp-current').value,newPassword:document.getElementById('cp-new').value},'cp-result',true)">Change Password</button>
+      <div id="cp-result" class="result"><div class="result-title">Response:</div></div>
+    </div>
+
+    <div class="endpoint-card">
+      <div class="endpoint-header"><span class="method PATCH">PATCH</span><span class="path">/users/:id</span></div>
+      <label>User ID</label><input type="text" id="uid" placeholder="Mongo ObjectId" />
+      <label>Name</label><input type="text" id="uid-name" />
+      <button onclick="callApi('PATCH','/users/'+document.getElementById('uid').value,{name:document.getElementById('uid-name').value},'uid-result',true)">Update User</button>
+      <div id="uid-result" class="result"><div class="result-title">Response:</div></div>
+    </div>
+
+    <div class="endpoint-card">
+      <div class="endpoint-header"><span class="method PATCH">PATCH</span><span class="path">/users/:id/role</span></div>
+      <label>User ID</label><input type="text" id="rid" placeholder="Mongo ObjectId" />
+      <label>New Role</label><select id="r-role"><option>customer</option><option>admin</option></select>
+      <button onclick="callApi('PATCH','/users/'+document.getElementById('rid').value+'/role',{role:document.getElementById('r-role').value},'r-result',true)">Update Role</button>
+      <div id="r-result" class="result"><div class="result-title">Response:</div></div>
+    </div>
+
+    <div class="endpoint-card">
+      <div class="endpoint-header"><span class="method DELETE">DELETE</span><span class="path">/users/:id</span></div>
+      <label>User ID</label><input type="text" id="did" placeholder="Mongo ObjectId" />
+      <button onclick="callApi('DELETE','/users/'+document.getElementById('did').value,null,'did-result',true)">Delete User</button>
+      <div id="did-result" class="result"><div class="result-title">Response:</div></div>
+    </div>
+  </div>
+
+  <!-- PRODUCTS -->
+  <div id="products" class="tab-content">
+    <h2>Products</h2>
+
+    <div class="endpoint-card">
+      <div class="endpoint-header"><span class="method GET">GET</span><span class="path">/products</span></div>
+      <label>Category</label><input type="text" id="p-cat" placeholder="electronics" />
+      <label>Min Price</label><input type="number" id="p-min" />
+      <label>Max Price</label><input type="number" id="p-max" />
+      <label>Sort</label><select id="p-sort"><option value="">default</option><option value="newest">Newest</option><option value="price_asc">Price Asc</option><option value="price_desc">Price Desc</option><option value="rating">Rating</option><option value="name">Name</option></select>
+      <button onclick="callApi('GET','/products?'+new URLSearchParams({category:document.getElementById('p-cat').value,minPrice:document.getElementById('p-min').value,maxPrice:document.getElementById('p-max').value,sort:document.getElementById('p-sort').value}).toString(),null,'p-list-result')">List Products</button>
+      <div id="p-list-result" class="result"><div class="result-title">Response:</div></div>
+    </div>
+
+    <div class="endpoint-card">
+      <div class="endpoint-header"><span class="method GET">GET</span><span class="path">/products/search</span></div>
+      <label>Search query</label><input type="text" id="ps-q" placeholder="iphone" />
+      <button onclick="callApi('GET','/products/search?q='+encodeURIComponent(document.getElementById('ps-q').value),null,'ps-result')">Search Products</button>
+      <div id="ps-result" class="result"><div class="result-title">Response:</div></div>
+    </div>
+
+    <div class="endpoint-card">
+      <div class="endpoint-header"><span class="method GET">GET</span><span class="path">/products/:id</span></div>
+      <label>Product ID</label><input type="text" id="p-id" placeholder="Mongo ObjectId" />
+      <button onclick="callApi('GET','/products/'+document.getElementById('p-id').value,null,'p-one-result')">Get Product</button>
+      <div id="p-one-result" class="result"><div class="result-title">Response:</div></div>
+    </div>
+
+    <div class="endpoint-card">
+      <div class="endpoint-header"><span class="method POST">POST</span><span class="path">/products</span></div>
+      <p class="note">Multipart upload - select up to 5 images</p>
+      <label>Name</label><input type="text" id="pc-name" />
+      <label>Short Description</label><input type="text" id="pc-short" />
+      <label>Description</label><input type="text" id="pc-desc" />
+      <label>Price</label><input type="number" id="pc-price" />
+      <label>Stock</label><input type="number" id="pc-stock" />
+      <label>Category</label><input type="text" id="pc-cat" />
+      <label>Images</label><input type="file" id="pc-files" multiple accept="image/*" />
+      <button onclick="callMultipart('POST','/products','pc-files','pc-create-result',true,{name:document.getElementById('pc-name').value,shortDescription:document.getElementById('pc-short').value,description:document.getElementById('pc-desc').value,price:document.getElementById('pc-price').value,stock:document.getElementById('pc-stock').value,category:document.getElementById('pc-cat').value})">Create Product</button>
+      <div id="pc-create-result" class="result"><div class="result-title">Response:</div></div>
+    </div>
+
+    <div class="endpoint-card">
+      <div class="endpoint-header"><span class="method PUT">PUT</span><span class="path">/products/update/:id</span></div>
+      <label>Product ID</label><input type="text" id="pu-id" placeholder="Mongo ObjectId" />
+      <label>Name</label><input type="text" id="pu-name" />
+      <label>Price</label><input type="number" id="pu-price" />
+      <label>Stock</label><input type="number" id="pu-stock" />
+      <label>Images (to delete, JSON array of public_ids)</label><input type="text" id="pu-del" placeholder='["public_id1","public_id2"]' />
+      <label>New Images</label><input type="file" id="pu-files" multiple accept="image/*" />
+      <button onclick="callMultipart('PUT','/products/update/'+document.getElementById('pu-id').value,'pu-files','pu-update-result',true,{name:document.getElementById('pu-name').value,price:document.getElementById('pu-price').value,stock:document.getElementById('pu-stock').value,deleteImages:document.getElementById('pu-del').value})">Update Product</button>
+      <div id="pu-update-result" class="result"><div class="result-title">Response:</div></div>
+    </div>
+
+    <div class="endpoint-card">
+      <div class="endpoint-header"><span class="method DELETE">DELETE</span><span class="path">/products/:id</span></div>
+      <label>Product ID</label><input type="text" id="pd-id" placeholder="Mongo ObjectId" />
+      <button onclick="callApi('DELETE','/products/'+document.getElementById('pd-id').value,null,'pd-result',true)">Delete Product</button>
+      <div id="pd-result" class="result"><div class="result-title">Response:</div></div>
+    </div>
+
+    <div class="endpoint-card">
+      <div class="endpoint-header"><span class="method POST">POST</span><span class="path">/products/:id/reviews</span></div>
+      <label>Product ID</label><input type="text" id="pr-id" placeholder="Mongo ObjectId" />
+      <label>Rating (1-5)</label><input type="number" id="pr-rating" min="1" max="5" value="5" />
+      <label>Comment</label><input type="text" id="pr-comment" />
+      <button onclick="callApi('POST','/products/'+document.getElementById('pr-id').value+'/reviews',{rating:parseInt(document.getElementById('pr-rating').value),comment:document.getElementById('pr-comment').value},'pr-result',true)">Add Review</button>
+      <div id="pr-result" class="result"><div class="result-title">Response:</div></div>
+    </div>
+
+    <div class="endpoint-card">
+      <div class="endpoint-header"><span class="method GET">GET</span><span class="path">/products/:id/reviews</span></div>
+      <label>Product ID</label><input type="text" id="gr-id" placeholder="Mongo ObjectId" />
+      <button onclick="callApi('GET','/products/'+document.getElementById('gr-id').value+'/reviews',null,'gr-result')">Get Reviews</button>
+      <div id="gr-result" class="result"><div class="result-title">Response:</div></div>
+    </div>
+
+    <div class="endpoint-card">
+      <div class="endpoint-header"><span class="method DELETE">DELETE</span><span class="path">/products/:id/reviews/:rid</span></div>
+      <label>Product ID</label><input type="text" id="dr-pid" placeholder="Product ObjectId" />
+      <label>Review ID</label><input type="text" id="dr-rid" placeholder="Review ObjectId" />
+      <button onclick="callApi('DELETE','/products/'+document.getElementById('dr-pid').value+'/reviews/'+document.getElementById('dr-rid').value,null,'dr-result',true)">Delete Review</button>
+      <div id="dr-result" class="result"><div class="result-title">Response:</div></div>
+    </div>
+  </div>
+
+  <!-- CART -->
+  <div id="cart" class="tab-content">
+    <h2>Cart</h2>
+
+    <div class="endpoint-card">
+      <div class="endpoint-header"><span class="method GET">GET</span><span class="path">/api/carts</span></div>
+      <button onclick="callApi('GET','/api/carts',null,'cart-get-result',true)">Get My Cart</button>
+      <div id="cart-get-result" class="result"><div class="result-title">Response:</div></div>
+    </div>
+
+    <div class="endpoint-card">
+      <div class="endpoint-header"><span class="method POST">POST</span><span class="path">/api/carts/items</span></div>
+      <label>Product ID</label><input type="text" id="ci-pid" placeholder="Mongo ObjectId" />
+      <label>Quantity</label><input type="number" id="ci-qty" value="1" min="1" />
+      <button onclick="callApi('POST','/api/carts/items',{productId:document.getElementById('ci-pid').value,quantity:parseInt(document.getElementById('ci-qty').value)},'ci-result',true)">Add Item</button>
+      <div id="ci-result" class="result"><div class="result-title">Response:</div></div>
+    </div>
+
+    <div class="endpoint-card">
+      <div class="endpoint-header"><span class="method PATCH">PATCH</span><span class="path">/api/carts/items</span></div>
+      <label>Product ID</label><input type="text" id="cu-pid" placeholder="Mongo ObjectId" />
+      <label>Quantity</label><input type="number" id="cu-qty" min="1" />
+      <button onclick="callApi('PATCH','/api/carts/items',{productId:document.getElementById('cu-pid').value,quantity:parseInt(document.getElementById('cu-qty').value)},'cu-result',true)">Update Item</button>
+      <div id="cu-result" class="result"><div class="result-title">Response:</div></div>
+    </div>
+
+    <div class="endpoint-card">
+      <div class="endpoint-header"><span class="method DELETE">DELETE</span><span class="path">/api/carts/items/:productId</span></div>
+      <label>Product ID</label><input type="text" id="cd-pid" placeholder="Mongo ObjectId" />
+      <button onclick="callApi('DELETE','/api/carts/items/'+document.getElementById('cd-pid').value,null,'cd-result',true)">Remove Item</button>
+      <div id="cd-result" class="result"><div class="result-title">Response:</div></div>
+    </div>
+
+    <div class="endpoint-card">
+      <div class="endpoint-header"><span class="method POST">POST</span><span class="path">/api/carts/coupon</span></div>
+      <label>Coupon Code</label><input type="text" id="ccode" placeholder="SAVE10" />
+      <button onclick="callApi('POST','/api/carts/coupon',{code:document.getElementById('ccode').value},'cc-result',true)">Apply Coupon</button>
+      <div id="cc-result" class="result"><div class="result-title">Response:</div></div>
+    </div>
+
+    <div class="endpoint-card">
+      <div class="endpoint-header"><span class="method DELETE">DELETE</span><span class="path">/api/carts/coupon</span></div>
+      <button onclick="callApi('DELETE','/api/carts/coupon',null,'cc-del-result',true)">Remove Coupon</button>
+      <div id="cc-del-result" class="result"><div class="result-title">Response:</div></div>
+    </div>
+
+    <div class="endpoint-card">
+      <div class="endpoint-header"><span class="method DELETE">DELETE</span><span class="path">/api/carts/clear</span></div>
+      <button onclick="callApi('DELETE','/api/carts/clear',null,'cart-clear-result',true)">Clear Cart</button>
+      <div id="cart-clear-result" class="result"><div class="result-title">Response:</div></div>
+    </div>
+  </div>
+
+  <!-- WISHLIST -->
+  <div id="wishlist" class="tab-content">
+    <h2>Wishlist</h2>
+
+    <div class="endpoint-card">
+      <div class="endpoint-header"><span class="method GET">GET</span><span class="path">/api/wishlists/my</span></div>
+      <button onclick="callApi('GET','/api/wishlists/my',null,'wl-my-result',true)">Get My Wishlist</button>
+      <div id="wl-my-result" class="result"><div class="result-title">Response:</div></div>
+    </div>
+
+    <div class="endpoint-card">
+      <div class="endpoint-header"><span class="method POST">POST</span><span class="path">/api/wishlists/add/:productId</span></div>
+      <label>Product ID</label><input type="text" id="wl-pid" placeholder="Mongo ObjectId" />
+      <button onclick="callApi('POST','/api/wishlists/add/'+document.getElementById('wl-pid').value,null,'wl-add-result',true)">Add to Wishlist</button>
+      <div id="wl-add-result" class="result"><div class="result-title">Response:</div></div>
+    </div>
+
+    <div class="endpoint-card">
+      <div class="endpoint-header"><span class="method DELETE">DELETE</span><span class="path">/api/wishlists/remove/:productId</span></div>
+      <label>Product ID</label><input type="text" id="wl-rpid" placeholder="Mongo ObjectId" />
+      <button onclick="callApi('DELETE','/api/wishlists/remove/'+document.getElementById('wl-rpid').value,null,'wl-remove-result',true)">Remove from Wishlist</button>
+      <div id="wl-remove-result" class="result"><div class="result-title">Response:</div></div>
+    </div>
+
+    <div class="endpoint-card">
+      <div class="endpoint-header"><span class="method DELETE">DELETE</span><span class="path">/api/wishlists/clear</span></div>
+      <button onclick="callApi('DELETE','/api/wishlists/clear',null,'wl-clear-result',true)">Clear Wishlist</button>
+      <div id="wl-clear-result" class="result"><div class="result-title">Response:</div></div>
+    </div>
+  </div>
+
+  <!-- ORDERS -->
+  <div id="orders" class="tab-content">
+    <h2>Orders</h2>
+
+    <div class="endpoint-card">
+      <div class="endpoint-header"><span class="method POST">POST</span><span class="path">/api/orders</span></div>
+      <button onclick="callApi('POST','/api/orders',{},'o-create-result',true)">Create Order from Cart</button>
+      <div id="o-create-result" class="result"><div class="result-title">Response:</div></div>
+    </div>
+
+    <div class="endpoint-card">
+      <div class="endpoint-header"><span class="method GET">GET</span><span class="path">/api/orders/my</span></div>
+      <button onclick="callApi('GET','/api/orders/my',null,'o-my-result',true)">Get My Orders</button>
+      <div id="o-my-result" class="result"><div class="result-title">Response:</div></div>
+    </div>
+
+    <div class="endpoint-card">
+      <div class="endpoint-header"><span class="method GET">GET</span><span class="path">/api/orders/my/:id</span></div>
+      <label>Order ID</label><input type="text" id="o-id" placeholder="Mongo ObjectId" />
+      <button onclick="callApi('GET','/api/orders/my/'+document.getElementById('o-id').value,null,'o-one-result',true)">Get Order</button>
+      <div id="o-one-result" class="result"><div class="result-title">Response:</div></div>
+    </div>
+
+    <div class="endpoint-card">
+      <div class="endpoint-header"><span class="method PATCH">PATCH</span><span class="path">/api/orders/my/:id/cancel</span></div>
+      <label>Order ID</label><input type="text" id="oc-id" placeholder="Mongo ObjectId" />
+      <button onclick="callApi('PATCH','/api/orders/my/'+document.getElementById('oc-id').value+'/cancel',{},'oc-result',true)">Cancel Order</button>
+      <div id="oc-result" class="result"><div class="result-title">Response:</div></div>
+    </div>
+  </div>
+
+  <!-- PAYMENTS -->
+  <div id="payments" class="tab-content">
+    <h2>Payments</h2>
+
+    <div class="endpoint-card">
+      <div class="endpoint-header"><span class="method POST">POST</span><span class="path">/payments/create-intent</span></div>
+      <label>Amount (cents)</label><input type="number" id="pi-amt" value="1000" />
+      <button onclick="callApi('POST','/payments/create-intent',{amount:parseInt(document.getElementById('pi-amt').value)},'pi-result',true)">Create Payment Intent</button>
+      <div id="pi-result" class="result"><div class="result-title">Response:</div></div>
+    </div>
+
+    <div class="endpoint-card">
+      <div class="endpoint-header"><span class="method POST">POST</span><span class="path">/payments/webhook</span></div>
+      <p class="note">Stripe webhook endpoint. Requires raw body - typically tested via Stripe CLI.</p>
+    </div>
+  </div>
+
+  <!-- ADMIN -->
+  <div id="admin" class="tab-content">
+    <h2>Admin</h2>
+
+    <div class="endpoint-card">
+      <div class="endpoint-header"><span class="method GET">GET</span><span class="path">/admin/dashboard</span></div>
+      <button onclick="callApi('GET','/admin/dashboard',null,'ad-dash-result',true)">Get Dashboard Stats</button>
+      <div id="ad-dash-result" class="result"><div class="result-title">Response:</div></div>
+    </div>
+
+    <div class="endpoint-card">
+      <div class="endpoint-header"><span class="method GET">GET</span><span class="path">/admin/orders</span></div>
+      <label>Status</label><input type="text" id="ao-status" placeholder="pending" />
+      <button onclick="callApi('GET','/admin/orders?status='+encodeURIComponent(document.getElementById('ao-status').value),null,'ao-result',true)">List Orders</button>
+      <div id="ao-result" class="result"><div class="result-title">Response:</div></div>
+    </div>
+
+    <div class="endpoint-card">
+      <div class="endpoint-header"><span class="method GET">GET</span><span class="path">/admin/orders/:id</span></div>
+      <label>Order ID</label><input type="text" id="aoid" placeholder="Mongo ObjectId" />
+      <button onclick="callApi('GET','/admin/orders/'+document.getElementById('aoid').value,null,'ao-one-result',true)">Get Order Details</button>
+      <div id="ao-one-result" class="result"><div class="result-title">Response:</div></div>
+    </div>
+
+    <div class="endpoint-card">
+      <div class="endpoint-header"><span class="method PATCH">PATCH</span><span class="path">/admin/orders/:id/status</span></div>
+      <label>Order ID</label><input type="text" id="aos-id" placeholder="Mongo ObjectId" />
+      <label>New Status</label><select id="aos-status"><option>pending</option><option>confirmed</option><option>processing</option><option>shipped</option><option>delivered</option><option>cancelled</option><option>returned</option></select>
+      <button onclick="callApi('PATCH','/admin/orders/'+document.getElementById('aos-id').value+'/status',{status:document.getElementById('aos-status').value},'aos-result',true)">Update Status</button>
+      <div id="aos-result" class="result"><div class="result-title">Response:</div></div>
+    </div>
+
+    <div class="endpoint-card">
+      <div class="endpoint-header"><span class="method GET">GET</span><span class="path">/admin/carts</span></div>
+      <button onclick="callApi('GET','/admin/carts',null,'ac-result',true)">List Carts</button>
+      <div id="ac-result" class="result"><div class="result-title">Response:</div></div>
+    </div>
+
+    <div class="endpoint-card">
+      <div class="endpoint-header"><span class="method GET">GET</span><span class="path">/admin/wishlists</span></div>
+      <button onclick="callApi('GET','/admin/wishlists',null,'aw-result',true)">List Wishlists</button>
+      <div id="aw-result" class="result"><div class="result-title">Response:</div></div>
+    </div>
+
+    <div class="endpoint-card">
+      <div class="endpoint-header"><span class="method GET">GET</span><span class="path">/admin/wishlists/stats</span></div>
+      <button onclick="callApi('GET','/admin/wishlists/stats',null,'aws-result',true)">Wishlist Stats</button>
+      <div id="aws-result" class="result"><div class="result-title">Response:</div></div>
+    </div>
+  </div>
+
+  <!-- MISC -->
+  <div id="misc" class="tab-content">
+    <h2>Miscellaneous</h2>
+
+    <div class="endpoint-card">
+      <div class="endpoint-header"><span class="method GET">GET</span><span class="path">/</span></div>
+      <button onclick="callApi('GET','/',null,'health-result')">Health Check</button>
+      <div id="health-result" class="result"><div class="result-title">Response:</div></div>
+    </div>
+
+    <div class="endpoint-card">
+      <div class="endpoint-header"><span class="method GET">GET</span><span class="path">/team</span></div>
+      <button onclick="callApi('GET','/team',null,'team-result')">Team Page</button>
+      <div id="team-result" class="result"><div class="result-title">Response:</div></div>
+    </div>
+
+    <div class="endpoint-card">
+      <div class="endpoint-header"><span class="method GET">GET</span><span class="path">/progress</span></div>
+      <button onclick="callApi('GET','/progress',null,'progress-result')">Progress Page</button>
+      <div id="progress-result" class="result"><div class="result-title">Response:</div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const BASE_URL = 'http://localhost:5000';
+
+  function getToken() {
+    return document.getElementById('authToken').value.trim();
+  }
+
+  function openTab(evt, tabName) {
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.getElementById(tabName).classList.add('active');
+    evt.currentTarget.classList.add('active');
+  }
+
+  async function callApi(method, path, body, resultId, needsAuth = false) {
+    const resultDiv = document.getElementById(resultId);
+    resultDiv.classList.remove('show');
+    resultDiv.querySelector('.result-title').textContent = 'Loading...';
+
+    try {
+      const headers = {};
+      if (needsAuth && getToken()) {
+        headers['Authorization'] = 'Bearer ' + getToken();
+      }
+      if (body && method !== 'GET' && method !== 'DELETE') {
+        headers['Content-Type'] = 'application/json';
+      }
+
+      const options = { method, headers };
+      if (body && method !== 'GET' && method !== 'DELETE') {
+        options.body = JSON.stringify(body);
+      }
+
+      const res = await fetch(BASE_URL + path, options);
+      const text = await res.text();
+      let data;
+      try { data = JSON.parse(text); } catch { data = text; }
+
+      resultDiv.innerHTML = `<div class="result-title">Response (${res.status}):</div><pre>${JSON.stringify(data, null, 2)}</pre>`;
+      resultDiv.classList.add('show');
+    } catch (err) {
+      resultDiv.innerHTML = `<div class="result-title">Error:</div><pre>${err.message}</pre>`;
+      resultDiv.classList.add('show');
+    }
+  }
+
+  async function callMultipart(method, path, fileInputId, resultId, needsAuth, fields) {
+    const resultDiv = document.getElementById(resultId);
+    resultDiv.classList.remove('show');
+    resultDiv.querySelector('.result-title').textContent = 'Loading...';
+
+    try {
+      const formData = new FormData();
+      if (fields) {
+        Object.entries(fields).forEach(([k, v]) => formData.append(k, v));
+      }
+      const fileInput = document.getElementById(fileInputId);
+      if (fileInput.files.length) {
+        for (let i = 0; i < fileInput.files.length; i++) {
+          formData.append('images', fileInput.files[i]);
+        }
+      }
+
+      const headers = {};
+      if (needsAuth && getToken()) {
+        headers['Authorization'] = 'Bearer ' + getToken();
+      }
+
+      const res = await fetch(BASE_URL + path, { method, headers, body: formData });
+      const text = await res.text();
+      let data;
+      try { data = JSON.parse(text); } catch { data = text; }
+
+      resultDiv.innerHTML = `<div class="result-title">Response (${res.status}):</div><pre>${JSON.stringify(data, null, 2)}</pre>`;
+      resultDiv.classList.add('show');
+    } catch (err) {
+      resultDiv.innerHTML = `<div class="result-title">Error:</div><pre>${err.message}</pre>`;
+      resultDiv.classList.add('show');
+    }
+  }
+</script>
+</body>
+</html>
