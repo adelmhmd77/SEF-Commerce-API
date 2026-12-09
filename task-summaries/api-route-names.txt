@@ -1,5 +1,0 @@
-Task: Align API route prefixes and admin-order URL names with the training PDF.
-
-Done: Added root /carts and /wishlists aliases while preserving the /api-prefixed routes. Added /orders/admin dashboard, order-detail, and status aliases alongside the existing order-list and cart aliases. Admin aliases remain protected by authentication and admin-role middleware. Syntax and route-alias registration checks passed.
-
-Missing: The PDF also documents GET /products/:id and POST /products, but their handlers are not implemented; these are missing functionality, not naming mismatches. Automated HTTP integration tests are not configured.
