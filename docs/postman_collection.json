@@ -1,1702 +1,1205 @@
 {
   "info": {
-    "_postman_id": "801b16cd-9b8a-4883-a05d-c9dc6cf1ca08",
-    "name": "New Collection",
-    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "_exporter_id": "59184809",
-    "_collection_link": "https://go.postman.co/collection/59184809-801b16cd-9b8a-4883-a05d-c9dc6cf1ca08?source=collection_link"
+    "name": "SEF Commerce API - Phase 3",
+    "description": "Complete API collection for SEF Commerce API Phase 3: Products, Cart, Wishlist, Orders, Payments & Admin. All endpoints use {{baseUrl}} variable. Authentication endpoints return a token that should be stored in {{token}} variable.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
-  "item": [
-    {
-      "name": "postman-collection.json",
-      "item": [
-        {
-          "name": "Auth",
-          "item": [
-            {
-              "name": "Register - send OTP",
-              "request": {
-                "method": "POST",
-                "header": [],
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"username\": \"sample_user\",\n  \"email\": \"user@example.com\",\n  \"password\": \"<choose-a-password>\",\n  \"phone\": \"+201234567890\"\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                },
-                "url": {
-                  "raw": "{{baseUrl}}/auth/register/send-otp"
-                }
-              },
-              "response": [
-                {
-                  "name": "200 Success",
-                  "originalRequest": {
-                    "method": "POST",
-                    "header": [],
-                    "body": {
-                      "mode": "raw",
-                      "raw": "{\n  \"username\": \"sample_user\",\n  \"email\": \"user@example.com\",\n  \"password\": \"<choose-a-password>\",\n  \"phone\": \"+201234567890\"\n}",
-                      "options": {
-                        "raw": {
-                          "language": "json"
-                        }
-                      }
-                    },
-                    "url": {
-                      "raw": "{{baseUrl}}/auth/register/send-otp"
-                    }
-                  },
-                  "status": "OK",
-                  "code": 200,
-                  "_postman_previewlanguage": "json",
-                  "header": [
-                    {
-                      "key": "Content-Type",
-                      "value": "application/json"
-                    }
-                  ],
-                  "cookie": [],
-                  "body": "{\n  \"message\": \"OTP sent to your email\"\n}"
-                },
-                {
-                  "name": "409 Error",
-                  "originalRequest": {
-                    "method": "POST",
-                    "header": [],
-                    "body": {
-                      "mode": "raw",
-                      "raw": "{\n  \"username\": \"sample_user\",\n  \"email\": \"user@example.com\",\n  \"password\": \"<choose-a-password>\",\n  \"phone\": \"+201234567890\"\n}",
-                      "options": {
-                        "raw": {
-                          "language": "json"
-                        }
-                      }
-                    },
-                    "url": {
-                      "raw": "{{baseUrl}}/auth/register/send-otp"
-                    }
-                  },
-                  "status": "Conflict",
-                  "code": 409,
-                  "_postman_previewlanguage": "json",
-                  "header": [
-                    {
-                      "key": "Content-Type",
-                      "value": "application/json"
-                    }
-                  ],
-                  "cookie": [],
-                  "body": "{\n  \"message\": \"Email is already registered\"\n}"
-                }
-              ]
-            },
-            {
-              "name": "Register - verify OTP",
-              "request": {
-                "method": "POST",
-                "header": [],
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"email\": \"user@example.com\",\n  \"otp\": \"<six-digit-code-from-email>\"\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                },
-                "url": {
-                  "raw": "{{baseUrl}}/auth/register/verify-otp"
-                }
-              },
-              "response": [
-                {
-                  "name": "201 Success",
-                  "originalRequest": {
-                    "method": "POST",
-                    "header": [],
-                    "body": {
-                      "mode": "raw",
-                      "raw": "{\n  \"email\": \"user@example.com\",\n  \"otp\": \"<six-digit-code-from-email>\"\n}",
-                      "options": {
-                        "raw": {
-                          "language": "json"
-                        }
-                      }
-                    },
-                    "url": {
-                      "raw": "{{baseUrl}}/auth/register/verify-otp"
-                    }
-                  },
-                  "status": "Created",
-                  "code": 201,
-                  "_postman_previewlanguage": "json",
-                  "header": [
-                    {
-                      "key": "Content-Type",
-                      "value": "application/json"
-                    }
-                  ],
-                  "cookie": [],
-                  "body": "{\n  \"message\": \"Account created successfully\",\n  \"user\": {\n    \"_id\": \"<user-id>\",\n    \"username\": \"sample_user\",\n    \"email\": \"user@example.com\",\n    \"phone\": \"+201234567890\",\n    \"role\": \"customer\",\n    \"isVerified\": true\n  }\n}"
-                },
-                {
-                  "name": "400 Error",
-                  "originalRequest": {
-                    "method": "POST",
-                    "header": [],
-                    "body": {
-                      "mode": "raw",
-                      "raw": "{\n  \"email\": \"user@example.com\",\n  \"otp\": \"<six-digit-code-from-email>\"\n}",
-                      "options": {
-                        "raw": {
-                          "language": "json"
-                        }
-                      }
-                    },
-                    "url": {
-                      "raw": "{{baseUrl}}/auth/register/verify-otp"
-                    }
-                  },
-                  "status": "Bad Request",
-                  "code": 400,
-                  "_postman_previewlanguage": "json",
-                  "header": [
-                    {
-                      "key": "Content-Type",
-                      "value": "application/json"
-                    }
-                  ],
-                  "cookie": [],
-                  "body": "{\n  \"message\": \"Invalid or expired OTP\"\n}"
-                }
-              ]
-            },
-            {
-              "name": "Login",
-              "request": {
-                "method": "POST",
-                "header": [],
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"email\": \"user@example.com\",\n  \"password\": \"<account-password>\"\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                },
-                "url": {
-                  "raw": "{{baseUrl}}/auth/login"
-                }
-              },
-              "response": [
-                {
-                  "name": "200 Success",
-                  "originalRequest": {
-                    "method": "POST",
-                    "header": [],
-                    "body": {
-                      "mode": "raw",
-                      "raw": "{\n  \"email\": \"user@example.com\",\n  \"password\": \"<account-password>\"\n}",
-                      "options": {
-                        "raw": {
-                          "language": "json"
-                        }
-                      }
-                    },
-                    "url": {
-                      "raw": "{{baseUrl}}/auth/login"
-                    }
-                  },
-                  "status": "OK",
-                  "code": 200,
-                  "_postman_previewlanguage": "json",
-                  "header": [
-                    {
-                      "key": "Content-Type",
-                      "value": "application/json"
-                    }
-                  ],
-                  "cookie": [],
-                  "body": "{\n  \"token\": \"<JWT returned by login>\",\n  \"user\": {\n    \"_id\": \"<user-id>\",\n    \"username\": \"sample_user\",\n    \"email\": \"user@example.com\",\n    \"role\": \"customer\",\n    \"isVerified\": true\n  }\n}"
-                },
-                {
-                  "name": "401 Error",
-                  "originalRequest": {
-                    "method": "POST",
-                    "header": [],
-                    "body": {
-                      "mode": "raw",
-                      "raw": "{\n  \"email\": \"user@example.com\",\n  \"password\": \"<account-password>\"\n}",
-                      "options": {
-                        "raw": {
-                          "language": "json"
-                        }
-                      }
-                    },
-                    "url": {
-                      "raw": "{{baseUrl}}/auth/login"
-                    }
-                  },
-                  "status": "Unauthorized",
-                  "code": 401,
-                  "_postman_previewlanguage": "json",
-                  "header": [
-                    {
-                      "key": "Content-Type",
-                      "value": "application/json"
-                    }
-                  ],
-                  "cookie": [],
-                  "body": "{\n  \"success\": false,\n  \"message\": \"Invalid email or password\"\n}"
-                }
-              ],
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "if (pm.response.code === 200) {",
-                      "  const responseBody = pm.response.json();",
-                      "  if (responseBody.token) pm.collectionVariables.set('token', responseBody.token);",
-                      "}"
-                    ]
-                  }
-                }
-              ]
-            },
-            {
-              "name": "Logout",
-              "request": {
-                "method": "POST",
-                "header": [],
-                "url": {
-                  "raw": "{{baseUrl}}/auth/logout"
-                },
-                "auth": {
-                  "type": "bearer",
-                  "bearer": [
-                    {
-                      "key": "token",
-                      "value": "{{token}}",
-                      "type": "string"
-                    }
-                  ]
-                }
-              },
-              "response": [
-                {
-                  "name": "200 Success",
-                  "originalRequest": {
-                    "method": "POST",
-                    "header": [],
-                    "url": {
-                      "raw": "{{baseUrl}}/auth/logout"
-                    },
-                    "auth": {
-                      "type": "bearer",
-                      "bearer": [
-                        {
-                          "key": "token",
-                          "value": "{{token}}",
-                          "type": "string"
-                        }
-                      ]
-                    }
-                  },
-                  "status": "OK",
-                  "code": 200,
-                  "_postman_previewlanguage": "json",
-                  "header": [
-                    {
-                      "key": "Content-Type",
-                      "value": "application/json"
-                    }
-                  ],
-                  "cookie": [],
-                  "body": "{\n  \"success\": true,\n  \"message\": \"Logged out successfully\"\n}"
-                },
-                {
-                  "name": "401 Error",
-                  "originalRequest": {
-                    "method": "POST",
-                    "header": [],
-                    "url": {
-                      "raw": "{{baseUrl}}/auth/logout"
-                    },
-                    "auth": {
-                      "type": "bearer",
-                      "bearer": [
-                        {
-                          "key": "token",
-                          "value": "{{token}}",
-                          "type": "string"
-                        }
-                      ]
-                    }
-                  },
-                  "status": "Unauthorized",
-                  "code": 401,
-                  "_postman_previewlanguage": "json",
-                  "header": [
-                    {
-                      "key": "Content-Type",
-                      "value": "application/json"
-                    }
-                  ],
-                  "cookie": [],
-                  "body": "{\n  \"success\": false,\n  \"message\": \"Not authorized, no token\"\n}"
-                }
-              ]
-            },
-            {
-              "name": "Forgot password - send OTP",
-              "request": {
-                "method": "POST",
-                "header": [],
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"email\": \"user@example.com\"\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                },
-                "url": {
-                  "raw": "{{baseUrl}}/auth/forgot-password/send-otp"
-                }
-              },
-              "response": [
-                {
-                  "name": "200 Success",
-                  "originalRequest": {
-                    "method": "POST",
-                    "header": [],
-                    "body": {
-                      "mode": "raw",
-                      "raw": "{\n  \"email\": \"user@example.com\"\n}",
-                      "options": {
-                        "raw": {
-                          "language": "json"
-                        }
-                      }
-                    },
-                    "url": {
-                      "raw": "{{baseUrl}}/auth/forgot-password/send-otp"
-                    }
-                  },
-                  "status": "OK",
-                  "code": 200,
-                  "_postman_previewlanguage": "json",
-                  "header": [
-                    {
-                      "key": "Content-Type",
-                      "value": "application/json"
-                    }
-                  ],
-                  "cookie": [],
-                  "body": "{\n  \"message\": \"If this email is registered, an OTP has been sent\"\n}"
-                },
-                {
-                  "name": "400 Error",
-                  "originalRequest": {
-                    "method": "POST",
-                    "header": [],
-                    "body": {
-                      "mode": "raw",
-                      "raw": "{\n  \"email\": \"user@example.com\"\n}",
-                      "options": {
-                        "raw": {
-                          "language": "json"
-                        }
-                      }
-                    },
-                    "url": {
-                      "raw": "{{baseUrl}}/auth/forgot-password/send-otp"
-                    }
-                  },
-                  "status": "Bad Request",
-                  "code": 400,
-                  "_postman_previewlanguage": "json",
-                  "header": [
-                    {
-                      "key": "Content-Type",
-                      "value": "application/json"
-                    }
-                  ],
-                  "cookie": [],
-                  "body": "{\n  \"success\": false,\n  \"message\": \"\\\"email\\\" must be a valid email\"\n}"
-                }
-              ]
-            },
-            {
-              "name": "Forgot password - verify OTP",
-              "request": {
-                "method": "POST",
-                "header": [],
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"email\": \"user@example.com\",\n  \"otp\": \"<six-digit-code-from-email>\",\n  \"newPassword\": \"<new-password-at-least-8-characters>\"\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                },
-                "url": {
-                  "raw": "{{baseUrl}}/auth/forgot-password/verify-otp"
-                }
-              },
-              "response": [
-                {
-                  "name": "200 Success",
-                  "originalRequest": {
-                    "method": "POST",
-                    "header": [],
-                    "body": {
-                      "mode": "raw",
-                      "raw": "{\n  \"email\": \"user@example.com\",\n  \"otp\": \"<six-digit-code-from-email>\",\n  \"newPassword\": \"<new-password-at-least-8-characters>\"\n}",
-                      "options": {
-                        "raw": {
-                          "language": "json"
-                        }
-                      }
-                    },
-                    "url": {
-                      "raw": "{{baseUrl}}/auth/forgot-password/verify-otp"
-                    }
-                  },
-                  "status": "OK",
-                  "code": 200,
-                  "_postman_previewlanguage": "json",
-                  "header": [
-                    {
-                      "key": "Content-Type",
-                      "value": "application/json"
-                    }
-                  ],
-                  "cookie": [],
-                  "body": "{\n  \"success\": true,\n  \"message\": \"Password reset successfully\"\n}"
-                },
-                {
-                  "name": "400 Error",
-                  "originalRequest": {
-                    "method": "POST",
-                    "header": [],
-                    "body": {
-                      "mode": "raw",
-                      "raw": "{\n  \"email\": \"user@example.com\",\n  \"otp\": \"<six-digit-code-from-email>\",\n  \"newPassword\": \"<new-password-at-least-8-characters>\"\n}",
-                      "options": {
-                        "raw": {
-                          "language": "json"
-                        }
-                      }
-                    },
-                    "url": {
-                      "raw": "{{baseUrl}}/auth/forgot-password/verify-otp"
-                    }
-                  },
-                  "status": "Bad Request",
-                  "code": 400,
-                  "_postman_previewlanguage": "json",
-                  "header": [
-                    {
-                      "key": "Content-Type",
-                      "value": "application/json"
-                    }
-                  ],
-                  "cookie": [],
-                  "body": "{\n  \"success\": false,\n  \"message\": \"Invalid or expired OTP\"\n}"
-                }
-              ]
-            },
-            {
-              "name": "Get current user",
-              "request": {
-                "method": "GET",
-                "header": [],
-                "url": {
-                  "raw": "{{baseUrl}}/auth/me"
-                },
-                "auth": {
-                  "type": "bearer",
-                  "bearer": [
-                    {
-                      "key": "token",
-                      "value": "{{token}}",
-                      "type": "string"
-                    }
-                  ]
-                }
-              },
-              "response": [
-                {
-                  "name": "200 Success",
-                  "originalRequest": {
-                    "method": "GET",
-                    "header": [],
-                    "url": {
-                      "raw": "{{baseUrl}}/auth/me"
-                    },
-                    "auth": {
-                      "type": "bearer",
-                      "bearer": [
-                        {
-                          "key": "token",
-                          "value": "{{token}}",
-                          "type": "string"
-                        }
-                      ]
-                    }
-                  },
-                  "status": "OK",
-                  "code": 200,
-                  "_postman_previewlanguage": "json",
-                  "header": [
-                    {
-                      "key": "Content-Type",
-                      "value": "application/json"
-                    }
-                  ],
-                  "cookie": [],
-                  "body": "{\n  \"success\": true,\n  \"user\": {\n    \"_id\": \"<user-id>\",\n    \"username\": \"sample_user\",\n    \"email\": \"user@example.com\",\n    \"role\": \"customer\",\n    \"isVerified\": true\n  }\n}"
-                },
-                {
-                  "name": "401 Error",
-                  "originalRequest": {
-                    "method": "GET",
-                    "header": [],
-                    "url": {
-                      "raw": "{{baseUrl}}/auth/me"
-                    },
-                    "auth": {
-                      "type": "bearer",
-                      "bearer": [
-                        {
-                          "key": "token",
-                          "value": "{{token}}",
-                          "type": "string"
-                        }
-                      ]
-                    }
-                  },
-                  "status": "Unauthorized",
-                  "code": 401,
-                  "_postman_previewlanguage": "json",
-                  "header": [
-                    {
-                      "key": "Content-Type",
-                      "value": "application/json"
-                    }
-                  ],
-                  "cookie": [],
-                  "body": "{\n  \"success\": false,\n  \"message\": \"Not authorized, no token\"\n}"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "name": "Users",
-          "item": [
-            {
-              "name": "Update my profile",
-              "request": {
-                "method": "PATCH",
-                "header": [],
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"username\": \"updated_user\",\n  \"phone\": \"+201234567890\",\n  \"avatar\": \"https://example.com/avatar.png\"\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                },
-                "url": {
-                  "raw": "{{baseUrl}}/users/profile"
-                },
-                "auth": {
-                  "type": "bearer",
-                  "bearer": [
-                    {
-                      "key": "token",
-                      "value": "{{token}}",
-                      "type": "string"
-                    }
-                  ]
-                }
-              },
-              "response": [
-                {
-                  "name": "200 Success",
-                  "originalRequest": {
-                    "method": "PATCH",
-                    "header": [],
-                    "body": {
-                      "mode": "raw",
-                      "raw": "{\n  \"username\": \"updated_user\",\n  \"phone\": \"+201234567890\",\n  \"avatar\": \"https://example.com/avatar.png\"\n}",
-                      "options": {
-                        "raw": {
-                          "language": "json"
-                        }
-                      }
-                    },
-                    "url": {
-                      "raw": "{{baseUrl}}/users/profile"
-                    },
-                    "auth": {
-                      "type": "bearer",
-                      "bearer": [
-                        {
-                          "key": "token",
-                          "value": "{{token}}",
-                          "type": "string"
-                        }
-                      ]
-                    }
-                  },
-                  "status": "OK",
-                  "code": 200,
-                  "_postman_previewlanguage": "json",
-                  "header": [
-                    {
-                      "key": "Content-Type",
-                      "value": "application/json"
-                    }
-                  ],
-                  "cookie": [],
-                  "body": "{\n  \"success\": true,\n  \"data\": {\n    \"_id\": \"<user-id>\",\n    \"username\": \"updated_user\",\n    \"email\": \"user@example.com\",\n    \"phone\": \"+201234567890\",\n    \"avatar\": \"https://example.com/avatar.png\",\n    \"role\": \"customer\"\n  }\n}"
-                },
-                {
-                  "name": "400 Error",
-                  "originalRequest": {
-                    "method": "PATCH",
-                    "header": [],
-                    "body": {
-                      "mode": "raw",
-                      "raw": "{\n  \"username\": \"updated_user\",\n  \"phone\": \"+201234567890\",\n  \"avatar\": \"https://example.com/avatar.png\"\n}",
-                      "options": {
-                        "raw": {
-                          "language": "json"
-                        }
-                      }
-                    },
-                    "url": {
-                      "raw": "{{baseUrl}}/users/profile"
-                    },
-                    "auth": {
-                      "type": "bearer",
-                      "bearer": [
-                        {
-                          "key": "token",
-                          "value": "{{token}}",
-                          "type": "string"
-                        }
-                      ]
-                    }
-                  },
-                  "status": "Bad Request",
-                  "code": 400,
-                  "_postman_previewlanguage": "json",
-                  "header": [
-                    {
-                      "key": "Content-Type",
-                      "value": "application/json"
-                    }
-                  ],
-                  "cookie": [],
-                  "body": "{\n  \"success\": false,\n  \"message\": \"Request body can not be empty\"\n}"
-                }
-              ]
-            },
-            {
-              "name": "Change my password",
-              "request": {
-                "method": "PATCH",
-                "header": [],
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"currentPassword\": \"<current-password>\",\n  \"newPassword\": \"<new-password-at-least-8-characters>\"\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                },
-                "url": {
-                  "raw": "{{baseUrl}}/users/change-password"
-                },
-                "auth": {
-                  "type": "bearer",
-                  "bearer": [
-                    {
-                      "key": "token",
-                      "value": "{{token}}",
-                      "type": "string"
-                    }
-                  ]
-                }
-              },
-              "response": [
-                {
-                  "name": "200 Success",
-                  "originalRequest": {
-                    "method": "PATCH",
-                    "header": [],
-                    "body": {
-                      "mode": "raw",
-                      "raw": "{\n  \"currentPassword\": \"<current-password>\",\n  \"newPassword\": \"<new-password-at-least-8-characters>\"\n}",
-                      "options": {
-                        "raw": {
-                          "language": "json"
-                        }
-                      }
-                    },
-                    "url": {
-                      "raw": "{{baseUrl}}/users/change-password"
-                    },
-                    "auth": {
-                      "type": "bearer",
-                      "bearer": [
-                        {
-                          "key": "token",
-                          "value": "{{token}}",
-                          "type": "string"
-                        }
-                      ]
-                    }
-                  },
-                  "status": "OK",
-                  "code": 200,
-                  "_postman_previewlanguage": "json",
-                  "header": [
-                    {
-                      "key": "Content-Type",
-                      "value": "application/json"
-                    }
-                  ],
-                  "cookie": [],
-                  "body": "{\n  \"success\": true,\n  \"message\": \"Password changed successfully\"\n}"
-                },
-                {
-                  "name": "400 Error",
-                  "originalRequest": {
-                    "method": "PATCH",
-                    "header": [],
-                    "body": {
-                      "mode": "raw",
-                      "raw": "{\n  \"currentPassword\": \"<current-password>\",\n  \"newPassword\": \"<new-password-at-least-8-characters>\"\n}",
-                      "options": {
-                        "raw": {
-                          "language": "json"
-                        }
-                      }
-                    },
-                    "url": {
-                      "raw": "{{baseUrl}}/users/change-password"
-                    },
-                    "auth": {
-                      "type": "bearer",
-                      "bearer": [
-                        {
-                          "key": "token",
-                          "value": "{{token}}",
-                          "type": "string"
-                        }
-                      ]
-                    }
-                  },
-                  "status": "Bad Request",
-                  "code": 400,
-                  "_postman_previewlanguage": "json",
-                  "header": [
-                    {
-                      "key": "Content-Type",
-                      "value": "application/json"
-                    }
-                  ],
-                  "cookie": [],
-                  "body": "{\n  \"success\": false,\n  \"message\": \"Current password is incorrect\"\n}"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "name": "Products",
-          "item": [
-            {
-              "name": "all-products",
-              "request": {
-                "method": "GET",
-                "header": [],
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\r\n  \"success\": true,\r\n  \"totalProducts\": 0,\r\n  \"currentPage\": 0,\r\n  \"totalPages\": 0,\r\n  \"products\": [\r\n    {\r\n      \"_id\": \"string\",\r\n      \"name\": \"Wireless Headphones\",\r\n      \"slug\": \"wireless-headphones\",\r\n      \"shortDescription\": \"High quality wireless headphones\",\r\n      \"description\": \"Full product description...\",\r\n      \"price\": 299.99,\r\n      \"discountPrice\": 249.99,\r\n      \"stock\": 50,\r\n      \"sku\": \"WH-001\",\r\n      \"images\": [\r\n        {\r\n          \"public_id\": \"ecommerce-products/abc123\",\r\n          \"url\": \"https://res.cloudinary.com/...\"\r\n        }\r\n      ],\r\n      \"category\": \"electronics\",\r\n      \"subcategory\": \"audio\",\r\n      \"brand\": \"Sony\",\r\n      \"tags\": [\r\n        \"wireless\",\r\n        \"audio\"\r\n      ],\r\n      \"reviews\": [\r\n        {\r\n          \"_id\": \"string\",\r\n          \"user\": \"string\",\r\n          \"username\": \"string\",\r\n          \"rating\": 4,\r\n          \"comment\": \"Great product!\",\r\n          \"createdAt\": \"2026-10-26T20:16:30.013Z\",\r\n          \"updatedAt\": \"2026-10-26T20:16:30.013Z\"\r\n        }\r\n      ],\r\n      \"averageRating\": 4.5,\r\n      \"numReviews\": 12,\r\n      \"featured\": false,\r\n      \"isActive\": true,\r\n      \"createdBy\": \"string\",\r\n      \"createdAt\": \"2026-10-26T20:16:30.013Z\",\r\n      \"updatedAt\": \"2026-10-26T20:16:30.013Z\"\r\n    }\r\n  ]\r\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                },
-                "url": {
-                  "raw": "{{baseUrl}}/products",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "products"
-                  ]
-                }
-              },
-              "response": []
-            },
-            {
-              "name": "creat-products",
-              "request": {
-                "method": "POST",
-                "header": [],
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\r\n  \"success\": true,\r\n  \"message\": \"string\",\r\n  \"product\": {\r\n    \"_id\": \"string\",\r\n    \"name\": \"Wireless Headphones\",\r\n    \"slug\": \"wireless-headphones\",\r\n    \"shortDescription\": \"High quality wireless headphones\",\r\n    \"description\": \"Full product description...\",\r\n    \"price\": 299.99,\r\n    \"discountPrice\": 249.99,\r\n    \"stock\": 50,\r\n    \"sku\": \"WH-001\",\r\n    \"images\": [\r\n      {\r\n        \"public_id\": \"ecommerce-products/abc123\",\r\n        \"url\": \"https://res.cloudinary.com/...\"\r\n      }\r\n    ],\r\n    \"category\": \"electronics\",\r\n    \"subcategory\": \"audio\",\r\n    \"brand\": \"Sony\",\r\n    \"tags\": [\r\n      \"wireless\",\r\n      \"audio\"\r\n    ],\r\n    \"reviews\": [\r\n      {\r\n        \"_id\": \"string\",\r\n        \"user\": \"string\",\r\n        \"username\": \"string\",\r\n        \"rating\": 4,\r\n        \"comment\": \"Great product!\",\r\n        \"createdAt\": \"2026-10-26T20:17:24.150Z\",\r\n        \"updatedAt\": \"2026-10-26T20:17:24.150Z\"\r\n      }\r\n    ],\r\n    \"averageRating\": 4.5,\r\n    \"numReviews\": 12,\r\n    \"featured\": false,\r\n    \"isActive\": true,\r\n    \"createdBy\": \"string\",\r\n    \"createdAt\": \"2026-10-26T20:17:24.150Z\",\r\n    \"updatedAt\": \"2026-10-26T20:17:24.150Z\"\r\n  }\r\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                },
-                "url": {
-                  "raw": "{{baseUrl}}/products",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "products"
-                  ]
-                }
-              },
-              "response": []
-            },
-            {
-              "name": "search",
-              "request": {
-                "method": "GET",
-                "header": [],
-                "body": {
-                  "mode": "raw",
-                  "raw": "\t\r\nSearch results\r\n\r\nMedia type\r\n\r\napplication/json\r\nControls Accept header.\r\nExample Value\r\nSchema\r\n{\r\n  \"success\": true,\r\n  \"totalProducts\": 0,\r\n  \"currentPage\": 0,\r\n  \"totalPages\": 0,\r\n  \"products\": [\r\n    {\r\n      \"_id\": \"string\",\r\n      \"name\": \"Wireless Headphones\",\r\n      \"slug\": \"wireless-headphones\",\r\n      \"shortDescription\": \"High quality wireless headphones\",\r\n      \"description\": \"Full product description...\",\r\n      \"price\": 299.99,\r\n      \"discountPrice\": 249.99,\r\n      \"stock\": 50,\r\n      \"sku\": \"WH-001\",\r\n      \"images\": [\r\n        {\r\n          \"public_id\": \"ecommerce-products/abc123\",\r\n          \"url\": \"https://res.cloudinary.com/...\"\r\n        }\r\n      ],\r\n      \"category\": \"electronics\",\r\n      \"subcategory\": \"audio\",\r\n      \"brand\": \"Sony\",\r\n      \"tags\": [\r\n        \"wireless\",\r\n        \"audio\"\r\n      ],\r\n      \"reviews\": [\r\n        {\r\n          \"_id\": \"string\",\r\n          \"user\": \"string\",\r\n          \"username\": \"string\",\r\n          \"rating\": 4,\r\n          \"comment\": \"Great product!\",\r\n          \"createdAt\": \"2026-10-26T20:18:28.406Z\",\r\n          \"updatedAt\": \"2026-10-26T20:18:28.406Z\"\r\n        }\r\n      ],\r\n      \"averageRating\": 4.5,\r\n      \"numReviews\": 12,\r\n      \"featured\": false,\r\n      \"isActive\": true,\r\n      \"createdBy\": \"string\",\r\n      \"createdAt\": \"2026-10-26T20:18:28.406Z\",\r\n      \"updatedAt\": \"2026-10-26T20:18:28.406Z\"\r\n    }\r\n  ]\r\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                },
-                "url": {
-                  "raw": "{{baseUrl}}/products/search",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "products",
-                    "search"
-                  ]
-                }
-              },
-              "response": []
-            },
-            {
-              "name": "single-product",
-              "request": {
-                "method": "GET",
-                "header": [],
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\r\n  \"success\": true,\r\n  \"product\": {\r\n    \"_id\": \"string\",\r\n    \"name\": \"Wireless Headphones\",\r\n    \"slug\": \"wireless-headphones\",\r\n    \"shortDescription\": \"High quality wireless headphones\",\r\n    \"description\": \"Full product description...\",\r\n    \"price\": 299.99,\r\n    \"discountPrice\": 249.99,\r\n    \"stock\": 50,\r\n    \"sku\": \"WH-001\",\r\n    \"images\": [\r\n      {\r\n        \"public_id\": \"ecommerce-products/abc123\",\r\n        \"url\": \"https://res.cloudinary.com/...\"\r\n      }\r\n    ],\r\n    \"category\": \"electronics\",\r\n    \"subcategory\": \"audio\",\r\n    \"brand\": \"Sony\",\r\n    \"tags\": [\r\n      \"wireless\",\r\n      \"audio\"\r\n    ],\r\n    \"reviews\": [\r\n      {\r\n        \"_id\": \"string\",\r\n        \"user\": \"string\",\r\n        \"username\": \"string\",\r\n        \"rating\": 4,\r\n        \"comment\": \"Great product!\",\r\n        \"createdAt\": \"2026-10-26T20:19:34.319Z\",\r\n        \"updatedAt\": \"2026-10-26T20:19:34.319Z\"\r\n      }\r\n    ],\r\n    \"averageRating\": 4.5,\r\n    \"numReviews\": 12,\r\n    \"featured\": false,\r\n    \"isActive\": true,\r\n    \"createdBy\": \"string\",\r\n    \"createdAt\": \"2026-10-26T20:19:34.319Z\",\r\n    \"updatedAt\": \"2026-10-26T20:19:34.319Z\"\r\n  }\r\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                },
-                "url": {
-                  "raw": "{{baseUrl}}/products/{id}",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "products",
-                    "{id}"
-                  ]
-                }
-              },
-              "response": []
-            },
-            {
-              "name": "remove-product",
-              "request": {
-                "method": "DELETE",
-                "header": [],
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\r\n  \"success\": true,\r\n  \"message\": \"string\"\r\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                },
-                "url": {
-                  "raw": "{{baseUrl}}/products/{id}",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "products",
-                    "{id}"
-                  ]
-                }
-              },
-              "response": []
-            },
-            {
-              "name": "update",
-              "request": {
-                "method": "PATCH",
-                "header": [],
-                "body": {
-                  "mode": "raw",
-                  "raw": "\t\r\nProduct updated\r\n\r\nMedia type\r\n\r\napplication/json\r\nControls Accept header.\r\nExample Value\r\nSchema\r\n{\r\n  \"success\": true,\r\n  \"message\": \"string\",\r\n  \"product\": {\r\n    \"_id\": \"string\",\r\n    \"name\": \"Wireless Headphones\",\r\n    \"slug\": \"wireless-headphones\",\r\n    \"shortDescription\": \"High quality wireless headphones\",\r\n    \"description\": \"Full product description...\",\r\n    \"price\": 299.99,\r\n    \"discountPrice\": 249.99,\r\n    \"stock\": 50,\r\n    \"sku\": \"WH-001\",\r\n    \"images\": [\r\n      {\r\n        \"public_id\": \"ecommerce-products/abc123\",\r\n        \"url\": \"https://res.cloudinary.com/...\"\r\n      }\r\n    ],\r\n    \"category\": \"electronics\",\r\n    \"subcategory\": \"audio\",\r\n    \"brand\": \"Sony\",\r\n    \"tags\": [\r\n      \"wireless\",\r\n      \"audio\"\r\n    ],\r\n    \"reviews\": [\r\n      {\r\n        \"_id\": \"string\",\r\n        \"user\": \"string\",\r\n        \"username\": \"string\",\r\n        \"rating\": 4,\r\n        \"comment\": \"Great product!\",\r\n        \"createdAt\": \"2026-10-26T20:21:31.775Z\",\r\n        \"updatedAt\": \"2026-10-26T20:21:31.775Z\"\r\n      }\r\n    ],\r\n    \"averageRating\": 4.5,\r\n    \"numReviews\": 12,\r\n    \"featured\": false,\r\n    \"isActive\": true,\r\n    \"createdBy\": \"string\",\r\n    \"createdAt\": \"2026-10-26T20:21:31.775Z\",\r\n    \"updatedAt\": \"2026-10-26T20:21:31.775Z\"\r\n  }\r\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                },
-                "url": {
-                  "raw": "{{baseUrl}}/products/update/{id}",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "products",
-                    "update",
-                    "{id}"
-                  ]
-                }
-              },
-              "response": []
-            }
-          ]
-        },
-        {
-          "name": "Reveiws",
-          "item": [
-            {
-              "name": "get-product-reveiw",
-              "request": {
-                "method": "GET",
-                "header": [],
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\r\n  \"success\": true,\r\n  \"averageRating\": 0,\r\n  \"numReviews\": 0,\r\n  \"reviews\": [\r\n    {\r\n      \"_id\": \"string\",\r\n      \"user\": \"string\",\r\n      \"username\": \"string\",\r\n      \"rating\": 4,\r\n      \"comment\": \"Great product!\",\r\n      \"createdAt\": \"2026-10-26T20:14:53.419Z\",\r\n      \"updatedAt\": \"2026-10-26T20:14:53.419Z\"\r\n    }\r\n  ]\r\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                },
-                "url": {
-                  "raw": "{{baseUrl}}/products/{id}/reveiws",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "products",
-                    "{id}",
-                    "reveiws"
-                  ]
-                }
-              },
-              "response": []
-            },
-            {
-              "name": "add",
-              "request": {
-                "method": "POST",
-                "header": [],
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\r\n  \"rating\": 5,\r\n  \"comment\": \"Excellent quality!\"\r\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                },
-                "url": {
-                  "raw": "{{baseUrl}}/products/{id}/reveiws",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "products",
-                    "{id}",
-                    "reveiws"
-                  ]
-                }
-              },
-              "response": []
-            },
-            {
-              "name": "remove",
-              "request": {
-                "method": "DELETE",
-                "header": [],
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\r\n  \"success\": true,\r\n  \"message\": \"string\",\r\n  \"averageRating\": 0,\r\n  \"numReviews\": 0\r\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                },
-                "url": {
-                  "raw": "{{baseUrl}}/products/{id}/reveiws/{reveiwid}",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "products",
-                    "{id}",
-                    "reveiws",
-                    "{reveiwid}"
-                  ]
-                }
-              },
-              "response": []
-            }
-          ]
-        },
-        {
-          "name": "Cart",
-          "item": [
-            {
-              "name": "carts",
-              "request": {
-                "method": "GET",
-                "header": [],
-                "url": {
-                  "raw": ""
-                }
-              },
-              "response": []
-            },
-            {
-              "name": "add-items",
-              "request": {
-                "method": "POST",
-                "header": [],
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\r\n  \"productId\": \"665f1a2b3c4d5e6f7a8b9c0d\",\r\n  \"quantity\": 2\r\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                },
-                "url": {
-                  "raw": "{{baseUrl}}/carts/items",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "carts",
-                    "items"
-                  ]
-                }
-              },
-              "response": []
-            },
-            {
-              "name": "update-quantity",
-              "request": {
-                "method": "PATCH",
-                "header": [],
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\r\n  \"productId\": \"665f1a2b3c4d5e6f7a8b9c0d\",\r\n  \"quantity\": 3\r\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                },
-                "url": {
-                  "raw": "{{baseUrl}}/carts/items",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "carts",
-                    "items"
-                  ]
-                }
-              },
-              "response": []
-            },
-            {
-              "name": "remove-item",
-              "request": {
-                "method": "DELETE",
-                "header": [],
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\r\n  \"success\": true,\r\n  \"itemCount\": 3,\r\n  \"subtotal\": 749.97,\r\n  \"discountAmount\": 74.99,\r\n  \"total\": 674.98,\r\n  \"coupon\": \"SAVE10\",\r\n  \"items\": [\r\n    {\r\n      \"_id\": \"string\",\r\n      \"product\": \"string\",\r\n      \"name\": \"Wireless Headphones\",\r\n      \"image\": \"string\",\r\n      \"price\": 249.99,\r\n      \"quantity\": 2\r\n    }\r\n  ]\r\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                },
-                "url": {
-                  "raw": "{{baseUrl}}/carts/items/{productid}",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "carts",
-                    "items",
-                    "{productid}"
-                  ]
-                }
-              },
-              "response": []
-            },
-            {
-              "name": "coupon",
-              "request": {
-                "method": "POST",
-                "header": [],
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\r\n  \"code\": \"SAVE10\"\r\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                },
-                "url": {
-                  "raw": "{{baseUrl}}/carts/coupon",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "carts",
-                    "coupon"
-                  ]
-                }
-              },
-              "response": []
-            },
-            {
-              "name": "remove-coupon",
-              "request": {
-                "method": "DELETE",
-                "header": [],
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\r\n  \"success\": true,\r\n  \"message\": \"string\",\r\n  \"subtotal\": 0,\r\n  \"total\": 0\r\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                },
-                "url": {
-                  "raw": "{{baseUrl}}/carts/coupon",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "carts",
-                    "coupon"
-                  ]
-                }
-              },
-              "response": []
-            },
-            {
-              "name": "clear-cart",
-              "request": {
-                "method": "DELETE",
-                "header": [],
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\r\n  \"success\": true,\r\n  \"message\": \"string\"\r\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                },
-                "url": {
-                  "raw": "{{baseUrl}}/carts/clear",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "carts",
-                    "clear"
-                  ]
-                }
-              },
-              "response": []
-            }
-          ]
-        },
-        {
-          "name": "Orders",
-          "item": [
-            {
-              "name": "orders",
-              "request": {
-                "method": "POST",
-                "header": [],
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\r\n  \"shippingAddress\": {\r\n    \"fullName\": \"John Doe\",\r\n    \"phone\": \"+201234567890\",\r\n    \"country\": \"Egypt\",\r\n    \"city\": \"Cairo\",\r\n    \"address\": \"123 Main Street, Apt 4\",\r\n    \"postalCode\": \"11511\"\r\n  },\r\n  \"paymentMethod\": \"cash\",\r\n  \"customerNote\": \"Please call before delivery\"\r\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                },
-                "url": {
-                  "raw": "{{baseUrl}}/orders",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "orders"
-                  ]
-                }
-              },
-              "response": []
-            },
-            {
-              "name": "order-my",
-              "request": {
-                "method": "GET",
-                "header": [],
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\r\n  \"success\": true,\r\n  \"total\": 0,\r\n  \"currentPage\": 0,\r\n  \"totalPages\": 0,\r\n  \"orders\": [\r\n    {\r\n      \"_id\": \"string\",\r\n      \"user\": \"string\",\r\n      \"items\": [\r\n        {\r\n          \"product\": \"string\",\r\n          \"name\": \"string\",\r\n          \"image\": \"string\",\r\n          \"price\": 0,\r\n          \"quantity\": 0\r\n        }\r\n      ],\r\n      \"shippingAddress\": {\r\n        \"fullName\": \"John Doe\",\r\n        \"phone\": \"+201234567890\",\r\n        \"country\": \"Egypt\",\r\n        \"city\": \"Cairo\",\r\n        \"address\": \"123 Main Street, Apt 4\",\r\n        \"postalCode\": \"11511\"\r\n      },\r\n      \"paymentMethod\": \"cash\",\r\n      \"paymentStatus\": \"pending\",\r\n      \"transactionId\": \"string\",\r\n      \"subtotal\": 500,\r\n      \"shippingFee\": 50,\r\n      \"tax\": 70,\r\n      \"discount\": 0,\r\n      \"totalPrice\": 620,\r\n      \"status\": \"confirmed\",\r\n      \"paidAt\": \"2026-10-26T20:02:08.500Z\",\r\n      \"deliveredAt\": \"2026-10-26T20:02:08.500Z\",\r\n      \"cancelledAt\": \"2026-10-26T20:02:08.500Z\",\r\n      \"customerNote\": \"Please deliver before 5 PM\",\r\n      \"adminNote\": \"string\",\r\n      \"createdAt\": \"2026-10-26T20:02:08.500Z\",\r\n      \"updatedAt\": \"2026-10-26T20:02:08.500Z\"\r\n    }\r\n  ]\r\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                },
-                "url": {
-                  "raw": "{{baseUrl}}/orders/my",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "orders",
-                    "my"
-                  ]
-                }
-              },
-              "response": []
-            },
-            {
-              "name": "single-order",
-              "request": {
-                "method": "GET",
-                "header": [],
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\r\n  \"success\": true,\r\n  \"order\": {\r\n    \"_id\": \"string\",\r\n    \"user\": \"string\",\r\n    \"items\": [\r\n      {\r\n        \"product\": \"string\",\r\n        \"name\": \"string\",\r\n        \"image\": \"string\",\r\n        \"price\": 0,\r\n        \"quantity\": 0\r\n      }\r\n    ],\r\n    \"shippingAddress\": {\r\n      \"fullName\": \"John Doe\",\r\n      \"phone\": \"+201234567890\",\r\n      \"country\": \"Egypt\",\r\n      \"city\": \"Cairo\",\r\n      \"address\": \"123 Main Street, Apt 4\",\r\n      \"postalCode\": \"11511\"\r\n    },\r\n    \"paymentMethod\": \"cash\",\r\n    \"paymentStatus\": \"pending\",\r\n    \"transactionId\": \"string\",\r\n    \"subtotal\": 500,\r\n    \"shippingFee\": 50,\r\n    \"tax\": 70,\r\n    \"discount\": 0,\r\n    \"totalPrice\": 620,\r\n    \"status\": \"confirmed\",\r\n    \"paidAt\": \"2026-10-26T20:01:48.803Z\",\r\n    \"deliveredAt\": \"2026-10-26T20:01:48.803Z\",\r\n    \"cancelledAt\": \"2026-10-26T20:01:48.803Z\",\r\n    \"customerNote\": \"Please deliver before 5 PM\",\r\n    \"adminNote\": \"string\",\r\n    \"createdAt\": \"2026-10-26T20:01:48.803Z\",\r\n    \"updatedAt\": \"2026-10-26T20:01:48.803Z\"\r\n  }\r\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                },
-                "url": {
-                  "raw": "{{baseUrl}}/orders/my/{id}",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "orders",
-                    "my",
-                    "{id}"
-                  ]
-                }
-              },
-              "response": []
-            },
-            {
-              "name": "cancel-order",
-              "request": {
-                "method": "GET",
-                "header": [],
-                "url": {
-                  "raw": ""
-                }
-              },
-              "response": []
-            }
-          ]
-        },
-        {
-          "name": "Order-Admin",
-          "item": [
-            {
-              "name": "dashboard",
-              "request": {
-                "method": "GET",
-                "header": [],
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\r\n  \"success\": true,\r\n  \"dashboard\": {\r\n    \"orders\": {\r\n      \"total\": 0,\r\n      \"pending\": 0,\r\n      \"processing\": 0,\r\n      \"confirmed\": 0,\r\n      \"shipped\": 0,\r\n      \"delivered\": 0,\r\n      \"cancelled\": 0\r\n    },\r\n    \"revenue\": {\r\n      \"total\": 0,\r\n      \"thisMonth\": 0,\r\n      \"lastMonth\": 0,\r\n      \"growthPercent\": 0\r\n    },\r\n    \"recentOrders\": [\r\n      {\r\n        \"_id\": \"string\",\r\n        \"user\": \"string\",\r\n        \"items\": [\r\n          {\r\n            \"product\": \"string\",\r\n            \"name\": \"string\",\r\n            \"image\": \"string\",\r\n            \"price\": 0,\r\n            \"quantity\": 0\r\n          }\r\n        ],\r\n        \"shippingAddress\": {\r\n          \"fullName\": \"John Doe\",\r\n          \"phone\": \"+201234567890\",\r\n          \"country\": \"Egypt\",\r\n          \"city\": \"Cairo\",\r\n          \"address\": \"123 Main Street, Apt 4\",\r\n          \"postalCode\": \"11511\"\r\n        },\r\n        \"paymentMethod\": \"cash\",\r\n        \"paymentStatus\": \"pending\",\r\n        \"transactionId\": \"string\",\r\n        \"subtotal\": 500,\r\n        \"shippingFee\": 50,\r\n        \"tax\": 70,\r\n        \"discount\": 0,\r\n        \"totalPrice\": 620,\r\n        \"status\": \"confirmed\",\r\n        \"paidAt\": \"2026-10-26T19:57:51.753Z\",\r\n        \"deliveredAt\": \"2026-10-26T19:57:51.753Z\",\r\n        \"cancelledAt\": \"2026-10-26T19:57:51.753Z\",\r\n        \"customerNote\": \"Please deliver before 5 PM\",\r\n        \"adminNote\": \"string\",\r\n        \"createdAt\": \"2026-10-26T19:57:51.753Z\",\r\n        \"updatedAt\": \"2026-10-26T19:57:51.753Z\"\r\n      }\r\n    ],\r\n    \"topProducts\": [\r\n      {\r\n        \"_id\": \"string\",\r\n        \"name\": \"string\",\r\n        \"image\": \"string\",\r\n        \"totalSold\": 0,\r\n        \"revenue\": 0\r\n      }\r\n    ],\r\n    \"ordersByStatus\": [\r\n      {\r\n        \"_id\": \"string\",\r\n        \"count\": 0\r\n      }\r\n    ],\r\n    \"dailyRevenue\": [\r\n      {\r\n        \"_id\": \"string\",\r\n        \"revenue\": 0,\r\n        \"orders\": 0\r\n      }\r\n    ],\r\n    \"totalCustomers\": 0\r\n  }\r\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                },
-                "url": {
-                  "raw": "{{baseUrl}}/orders/admin/dashboard",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "orders",
-                    "admin",
-                    "dashboard"
-                  ]
-                }
-              },
-              "response": []
-            },
-            {
-              "name": "carts",
-              "request": {
-                "method": "GET",
-                "header": [],
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\r\n  \"success\": true,\r\n  \"total\": 0,\r\n  \"currentPage\": 0,\r\n  \"totalPages\": 0,\r\n  \"carts\": [\r\n    {\r\n      \"_id\": \"string\",\r\n      \"user\": {\r\n        \"username\": \"string\",\r\n        \"email\": \"string\"\r\n      },\r\n      \"items\": [\r\n        {\r\n          \"_id\": \"string\",\r\n          \"product\": \"string\",\r\n          \"name\": \"Wireless Headphones\",\r\n          \"image\": \"string\",\r\n          \"price\": 249.99,\r\n          \"quantity\": 2\r\n        }\r\n      ],\r\n      \"subtotal\": 0,\r\n      \"itemCount\": 0\r\n    }\r\n  ]\r\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                },
-                "url": {
-                  "raw": "{{baseUrl}}/orders/admin/carts",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "orders",
-                    "admin",
-                    "carts"
-                  ]
-                }
-              },
-              "response": []
-            },
-            {
-              "name": "orders-admin-all",
-              "request": {
-                "method": "GET",
-                "header": [],
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\r\n  \"success\": true,\r\n  \"total\": 0,\r\n  \"currentPage\": 0,\r\n  \"totalPages\": 0,\r\n  \"orders\": [\r\n    {\r\n      \"_id\": \"string\",\r\n      \"user\": \"string\",\r\n      \"items\": [\r\n        {\r\n          \"product\": \"string\",\r\n          \"name\": \"string\",\r\n          \"image\": \"string\",\r\n          \"price\": 0,\r\n          \"quantity\": 0\r\n        }\r\n      ],\r\n      \"shippingAddress\": {\r\n        \"fullName\": \"John Doe\",\r\n        \"phone\": \"+201234567890\",\r\n        \"country\": \"Egypt\",\r\n        \"city\": \"Cairo\",\r\n        \"address\": \"123 Main Street, Apt 4\",\r\n        \"postalCode\": \"11511\"\r\n      },\r\n      \"paymentMethod\": \"cash\",\r\n      \"paymentStatus\": \"pending\",\r\n      \"transactionId\": \"string\",\r\n      \"subtotal\": 500,\r\n      \"shippingFee\": 50,\r\n      \"tax\": 70,\r\n      \"discount\": 0,\r\n      \"totalPrice\": 620,\r\n      \"status\": \"confirmed\",\r\n      \"paidAt\": \"2026-10-26T19:56:42.505Z\",\r\n      \"deliveredAt\": \"2026-10-26T19:56:42.505Z\",\r\n      \"cancelledAt\": \"2026-10-26T19:56:42.505Z\",\r\n      \"customerNote\": \"Please deliver before 5 PM\",\r\n      \"adminNote\": \"string\",\r\n      \"createdAt\": \"2026-10-26T19:56:42.506Z\",\r\n      \"updatedAt\": \"2026-10-26T19:56:42.506Z\"\r\n    }\r\n  ]\r\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                },
-                "url": {
-                  "raw": "{{baseUrl}}/orders/admin",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "orders",
-                    "admin"
-                  ]
-                }
-              },
-              "response": []
-            },
-            {
-              "name": "order-admin-single",
-              "request": {
-                "method": "GET",
-                "header": [],
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\r\n  \"success\": true,\r\n  \"order\": {\r\n    \"_id\": \"string\",\r\n    \"user\": \"string\",\r\n    \"items\": [\r\n      {\r\n        \"product\": \"string\",\r\n        \"name\": \"string\",\r\n        \"image\": \"string\",\r\n        \"price\": 0,\r\n        \"quantity\": 0\r\n      }\r\n    ],\r\n    \"shippingAddress\": {\r\n      \"fullName\": \"John Doe\",\r\n      \"phone\": \"+201234567890\",\r\n      \"country\": \"Egypt\",\r\n      \"city\": \"Cairo\",\r\n      \"address\": \"123 Main Street, Apt 4\",\r\n      \"postalCode\": \"11511\"\r\n    },\r\n    \"paymentMethod\": \"cash\",\r\n    \"paymentStatus\": \"pending\",\r\n    \"transactionId\": \"string\",\r\n    \"subtotal\": 500,\r\n    \"shippingFee\": 50,\r\n    \"tax\": 70,\r\n    \"discount\": 0,\r\n    \"totalPrice\": 620,\r\n    \"status\": \"confirmed\",\r\n    \"paidAt\": \"2026-10-26T19:56:12.315Z\",\r\n    \"deliveredAt\": \"2026-10-26T19:56:12.315Z\",\r\n    \"cancelledAt\": \"2026-10-26T19:56:12.315Z\",\r\n    \"customerNote\": \"Please deliver before 5 PM\",\r\n    \"adminNote\": \"string\",\r\n    \"createdAt\": \"2026-10-26T19:56:12.315Z\",\r\n    \"updatedAt\": \"2026-10-26T19:56:12.315Z\"\r\n  }\r\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                },
-                "url": {
-                  "raw": "{{baseUrl}}/orders/admin/{id}",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "orders",
-                    "admin",
-                    "{id}"
-                  ]
-                }
-              },
-              "response": []
-            },
-            {
-              "name": "status",
-              "request": {
-                "method": "PATCH",
-                "header": [],
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\r\n  \"status\": \"shipped\",\r\n  \"adminNote\": \"Shipped via FedEx\"\r\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                },
-                "url": {
-                  "raw": "{{baseUrl}}/orders/admin/{id}/status",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "orders",
-                    "admin",
-                    "{id}",
-                    "status"
-                  ]
-                }
-              },
-              "response": []
-            }
-          ]
-        },
-        {
-          "name": "Wishlist",
-          "item": [
-            {
-              "name": "whishlist-add",
-              "request": {
-                "method": "POST",
-                "header": [],
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\r\n  \"success\": true,\r\n  \"message\": \"string\",\r\n  \"wishlist\": {\r\n    \"_id\": \"string\",\r\n    \"user\": \"string\",\r\n    \"products\": [\r\n      {\r\n        \"_id\": \"string\",\r\n        \"name\": \"Wireless Headphones\",\r\n        \"slug\": \"wireless-headphones\",\r\n        \"shortDescription\": \"High quality wireless headphones\",\r\n        \"description\": \"Full product description...\",\r\n        \"price\": 299.99,\r\n        \"discountPrice\": 249.99,\r\n        \"stock\": 50,\r\n        \"sku\": \"WH-001\",\r\n        \"images\": [\r\n          {\r\n            \"public_id\": \"ecommerce-products/abc123\",\r\n            \"url\": \"https://res.cloudinary.com/...\"\r\n          }\r\n        ],\r\n        \"category\": \"electronics\",\r\n        \"subcategory\": \"audio\",\r\n        \"brand\": \"Sony\",\r\n        \"tags\": [\r\n          \"wireless\",\r\n          \"audio\"\r\n        ],\r\n        \"reviews\": [\r\n          {\r\n            \"_id\": \"string\",\r\n            \"user\": \"string\",\r\n            \"username\": \"string\",\r\n            \"rating\": 4,\r\n            \"comment\": \"Great product!\",\r\n            \"createdAt\": \"2026-10-26T19:39:25.289Z\",\r\n            \"updatedAt\": \"2026-10-26T19:39:25.289Z\"\r\n          }\r\n        ],\r\n        \"averageRating\": 4.5,\r\n        \"numReviews\": 12,\r\n        \"featured\": false,\r\n        \"isActive\": true,\r\n        \"createdBy\": \"string\",\r\n        \"createdAt\": \"2026-10-26T19:39:25.289Z\",\r\n        \"updatedAt\": \"2026-10-26T19:39:25.289Z\"\r\n      }\r\n    ],\r\n    \"createdAt\": \"2026-10-26T19:39:25.289Z\",\r\n    \"updatedAt\": \"2026-10-26T19:39:25.289Z\"\r\n  }\r\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                },
-                "url": {
-                  "raw": "{{baseUrl}}/whishlist/add/{productid}",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "whishlist",
-                    "add",
-                    "{productid}"
-                  ]
-                }
-              },
-              "response": []
-            },
-            {
-              "name": "whishlist-remove",
-              "request": {
-                "method": "DELETE",
-                "header": [],
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\r\n  \"success\": true,\r\n  \"message\": \"string\",\r\n  \"wishlist\": {\r\n    \"_id\": \"string\",\r\n    \"user\": \"string\",\r\n    \"products\": [\r\n      {\r\n        \"_id\": \"string\",\r\n        \"name\": \"Wireless Headphones\",\r\n        \"slug\": \"wireless-headphones\",\r\n        \"shortDescription\": \"High quality wireless headphones\",\r\n        \"description\": \"Full product description...\",\r\n        \"price\": 299.99,\r\n        \"discountPrice\": 249.99,\r\n        \"stock\": 50,\r\n        \"sku\": \"WH-001\",\r\n        \"images\": [\r\n          {\r\n            \"public_id\": \"ecommerce-products/abc123\",\r\n            \"url\": \"https://res.cloudinary.com/...\"\r\n          }\r\n        ],\r\n        \"category\": \"electronics\",\r\n        \"subcategory\": \"audio\",\r\n        \"brand\": \"Sony\",\r\n        \"tags\": [\r\n          \"wireless\",\r\n          \"audio\"\r\n        ],\r\n        \"reviews\": [\r\n          {\r\n            \"_id\": \"string\",\r\n            \"user\": \"string\",\r\n            \"username\": \"string\",\r\n            \"rating\": 4,\r\n            \"comment\": \"Great product!\",\r\n            \"createdAt\": \"2026-10-26T19:47:51.248Z\",\r\n            \"updatedAt\": \"2026-10-26T19:47:51.248Z\"\r\n          }\r\n        ],\r\n        \"averageRating\": 4.5,\r\n        \"numReviews\": 12,\r\n        \"featured\": false,\r\n        \"isActive\": true,\r\n        \"createdBy\": \"string\",\r\n        \"createdAt\": \"2026-10-26T19:47:51.248Z\",\r\n        \"updatedAt\": \"2026-10-26T19:47:51.248Z\"\r\n      }\r\n    ],\r\n    \"createdAt\": \"2026-10-26T19:47:51.248Z\",\r\n    \"updatedAt\": \"2026-10-26T19:47:51.248Z\"\r\n  }\r\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                },
-                "url": {
-                  "raw": "{{baseUrl}}/whishlist/remove/{productid}",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "whishlist",
-                    "remove",
-                    "{productid}"
-                  ]
-                }
-              },
-              "response": []
-            },
-            {
-              "name": "wishlist-my",
-              "request": {
-                "method": "GET",
-                "header": [],
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\r\n  \"success\": true,\r\n  \"totalProducts\": 0,\r\n  \"wishlist\": {\r\n    \"_id\": \"string\",\r\n    \"user\": \"string\",\r\n    \"products\": [\r\n      {\r\n        \"_id\": \"string\",\r\n        \"name\": \"Wireless Headphones\",\r\n        \"slug\": \"wireless-headphones\",\r\n        \"shortDescription\": \"High quality wireless headphones\",\r\n        \"description\": \"Full product description...\",\r\n        \"price\": 299.99,\r\n        \"discountPrice\": 249.99,\r\n        \"stock\": 50,\r\n        \"sku\": \"WH-001\",\r\n        \"images\": [\r\n          {\r\n            \"public_id\": \"ecommerce-products/abc123\",\r\n            \"url\": \"https://res.cloudinary.com/...\"\r\n          }\r\n        ],\r\n        \"category\": \"electronics\",\r\n        \"subcategory\": \"audio\",\r\n        \"brand\": \"Sony\",\r\n        \"tags\": [\r\n          \"wireless\",\r\n          \"audio\"\r\n        ],\r\n        \"reviews\": [\r\n          {\r\n            \"_id\": \"string\",\r\n            \"user\": \"string\",\r\n            \"username\": \"string\",\r\n            \"rating\": 4,\r\n            \"comment\": \"Great product!\",\r\n            \"createdAt\": \"2026-10-26T19:49:55.426Z\",\r\n            \"updatedAt\": \"2026-10-26T19:49:55.426Z\"\r\n          }\r\n        ],\r\n        \"averageRating\": 4.5,\r\n        \"numReviews\": 12,\r\n        \"featured\": false,\r\n        \"isActive\": true,\r\n        \"createdBy\": \"string\",\r\n        \"createdAt\": \"2026-10-26T19:49:55.426Z\",\r\n        \"updatedAt\": \"2026-10-26T19:49:55.426Z\"\r\n      }\r\n    ],\r\n    \"createdAt\": \"2026-10-26T19:49:55.426Z\",\r\n    \"updatedAt\": \"2026-10-26T19:49:55.426Z\"\r\n  }\r\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                },
-                "url": {
-                  "raw": "{{baseUrl}}/wishlist/my",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "wishlist",
-                    "my"
-                  ]
-                }
-              },
-              "response": []
-            },
-            {
-              "name": "wishlist-clear",
-              "request": {
-                "method": "GET",
-                "header": [],
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\r\n  \"success\": true,\r\n  \"message\": \"string\"\r\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                },
-                "url": {
-                  "raw": "{{baseUrl}}/wishlist/clear",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "wishlist",
-                    "clear"
-                  ]
-                }
-              },
-              "response": []
-            }
-          ]
-        },
-        {
-          "name": "Wishlist-Admin",
-          "item": [
-            {
-              "name": "wishlist-admin-all",
-              "request": {
-                "method": "GET",
-                "header": [],
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\r\n  \"success\": true,\r\n  \"total\": 0,\r\n  \"currentPage\": 0,\r\n  \"totalPages\": 0,\r\n  \"wishlists\": [\r\n    {\r\n      \"_id\": \"string\",\r\n      \"user\": \"string\",\r\n      \"products\": [\r\n        {\r\n          \"_id\": \"string\",\r\n          \"name\": \"Wireless Headphones\",\r\n          \"slug\": \"wireless-headphones\",\r\n          \"shortDescription\": \"High quality wireless headphones\",\r\n          \"description\": \"Full product description...\",\r\n          \"price\": 299.99,\r\n          \"discountPrice\": 249.99,\r\n          \"stock\": 50,\r\n          \"sku\": \"WH-001\",\r\n          \"images\": [\r\n            {\r\n              \"public_id\": \"ecommerce-products/abc123\",\r\n              \"url\": \"https://res.cloudinary.com/...\"\r\n            }\r\n          ],\r\n          \"category\": \"electronics\",\r\n          \"subcategory\": \"audio\",\r\n          \"brand\": \"Sony\",\r\n          \"tags\": [\r\n            \"wireless\",\r\n            \"audio\"\r\n          ],\r\n          \"reviews\": [\r\n            {\r\n              \"_id\": \"string\",\r\n              \"user\": \"string\",\r\n              \"username\": \"string\",\r\n              \"rating\": 4,\r\n              \"comment\": \"Great product!\",\r\n              \"createdAt\": \"2026-10-26T19:36:07.475Z\",\r\n              \"updatedAt\": \"2026-10-26T19:36:07.475Z\"\r\n            }\r\n          ],\r\n          \"averageRating\": 4.5,\r\n          \"numReviews\": 12,\r\n          \"featured\": false,\r\n          \"isActive\": true,\r\n          \"createdBy\": \"string\",\r\n          \"createdAt\": \"2026-10-26T19:36:07.475Z\",\r\n          \"updatedAt\": \"2026-10-26T19:36:07.475Z\"\r\n        }\r\n      ],\r\n      \"createdAt\": \"2026-10-26T19:36:07.475Z\",\r\n      \"updatedAt\": \"2026-10-26T19:36:07.475Z\"\r\n    }\r\n  ]\r\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                },
-                "url": {
-                  "raw": "{{baseUrl}}/Wishlists/admin/all",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "Wishlists",
-                    "admin",
-                    "all"
-                  ]
-                }
-              },
-              "response": []
-            },
-            {
-              "name": "wishlist-admin-state",
-              "request": {
-                "method": "GET",
-                "header": [],
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\r\n  \"success\": true,\r\n  \"statistics\": {\r\n    \"totalWishlists\": 0,\r\n    \"totalWishlistProducts\": 0,\r\n    \"topProducts\": [\r\n      {\r\n        \"_id\": \"string\",\r\n        \"count\": 0,\r\n        \"productId\": \"string\",\r\n        \"name\": \"string\",\r\n        \"image\": \"string\"\r\n      }\r\n    ]\r\n  }\r\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                },
-                "url": {
-                  "raw": "{{baseUrl}}/whishlist/admin/state",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "whishlist",
-                    "admin",
-                    "state"
-                  ]
-                }
-              },
-              "response": []
-            }
-          ]
-        }
-      ]
-    }
-  ],
   "variable": [
     {
       "key": "baseUrl",
-      "value": ""
+      "value": "http://localhost:5000",
+      "type": "string"
     },
     {
       "key": "token",
-      "value": ""
+      "value": "",
+      "type": "string"
     },
     {
       "key": "userId",
-      "value": ""
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Users",
+      "item": [
+        {
+          "name": "GET /users/all",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/users/all",
+              "host": ["{{baseUrl}}"],
+              "path": ["users", "all"]
+            },
+            "description": "Get all users (Admin only)"
+          }
+        },
+        {
+          "name": "GET /users/:id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/users/{{userId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["users", "{{userId}}"],
+              "variable": [
+                {
+                  "key": "userId",
+                  "value": "",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Get single user by ID (Admin only)"
+          }
+        },
+        {
+          "name": "POST /users/add",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"newadmin\",\n  \"email\": \"newadmin@example.com\",\n  \"password\": \"password123\",\n  \"role\": \"customer\",\n  \"phone\": \"+201234567890\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users/add",
+              "host": ["{{baseUrl}}"],
+              "path": ["users", "add"]
+            },
+            "description": "Add new user (Admin/Owner only)"
+          }
+        },
+        {
+          "name": "PATCH /users/profile",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"updatedname\",\n  \"phone\": \"+201234567890\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users/profile",
+              "host": ["{{baseUrl}}"],
+              "path": ["users", "profile"]
+            },
+            "description": "Update own profile (Authenticated user)"
+          }
+        },
+        {
+          "name": "PATCH /users/change-password",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"currentPassword\": \"oldpassword123\",\n  \"newPassword\": \"newpassword123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users/change-password",
+              "host": ["{{baseUrl}}"],
+              "path": ["users", "change-password"]
+            },
+            "description": "Change password (Authenticated user)"
+          }
+        },
+        {
+          "name": "PATCH /users/:id",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"updateduser\",\n  \"phone\": \"+201234567890\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users/{{userId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["users", "{{userId}}"],
+              "variable": [
+                {
+                  "key": "userId",
+                  "value": "",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Update user data (Owner only)"
+          }
+        },
+        {
+          "name": "PATCH /users/:id/role",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"role\": \"admin\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users/{{userId}}/role",
+              "host": ["{{baseUrl}}"],
+              "path": ["users", "{{userId}}", "role"],
+              "variable": [
+                {
+                  "key": "userId",
+                  "value": "",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Update user role (Owner only)"
+          }
+        },
+        {
+          "name": "DELETE /users/:id",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/users/{{userId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["users", "{{userId}}"],
+              "variable": [
+                {
+                  "key": "userId",
+                  "value": "",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Delete user (Owner only)"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "POST /auth/register/send-otp",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"john_doe\",\n  \"email\": \"john@example.com\",\n  \"password\": \"mypassword123\",\n  \"phone\": \"+201234567890\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/register/send-otp",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "register", "send-otp"]
+            },
+            "description": "Send registration OTP to email"
+          }
+        },
+        {
+          "name": "POST /auth/verify-otp",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"john@example.com\",\n  \"otp\": \"123456\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/verify-otp",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "verify-otp"]
+            },
+            "description": "Verify OTP and activate account"
+          }
+        },
+        {
+          "name": "POST /auth/login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"john@example.com\",\n  \"password\": \"mypassword123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "login"]
+            },
+            "description": "Login and receive JWT token"
+          }
+        },
+        {
+          "name": "POST /auth/logout",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/logout",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "logout"]
+            },
+            "description": "Logout user"
+          }
+        },
+        {
+          "name": "POST /auth/forgot-password/send-otp",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"john@example.com\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/forgot-password/send-otp",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "forgot-password", "send-otp"]
+            },
+            "description": "Send password reset OTP"
+          }
+        },
+        {
+          "name": "POST /auth/forgot-password/verify-otp",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"john@example.com\",\n  \"otp\": \"123456\",\n  \"newPassword\": \"newpassword123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/forgot-password/verify-otp",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "forgot-password", "verify-otp"]
+            },
+            "description": "Reset password using OTP"
+          }
+        },
+        {
+          "name": "GET /auth/me",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/me",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "me"]
+            },
+            "description": "Get current authenticated user"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Products",
+      "item": [
+        {
+          "name": "GET /products",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/products?page=1&limit=10&category=electronics&minPrice=100&maxPrice=1000&sort=-price",
+              "host": ["{{baseUrl}}"],
+              "path": ["products"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                },
+                {
+                  "key": "category",
+                  "value": "electronics"
+                },
+                {
+                  "key": "minPrice",
+                  "value": "100"
+                },
+                {
+                  "key": "maxPrice",
+                  "value": "1000"
+                },
+                {
+                  "key": "sort",
+                  "value": "-price"
+                }
+              ]
+            },
+            "description": "List all active products with filters and pagination"
+          }
+        },
+        {
+          "name": "GET /products/search",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/products/search?q=phone&category=electronics",
+              "host": ["{{baseUrl}}"],
+              "path": ["products", "search"],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "phone"
+                },
+                {
+                  "key": "category",
+                  "value": "electronics"
+                }
+              ]
+            },
+            "description": "Advanced product search"
+          }
+        },
+        {
+          "name": "GET /products/:id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/products/{{productId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["products", "{{productId}}"],
+              "variable": [
+                {
+                  "key": "productId",
+                  "value": "",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Get single product by ID"
+          }
+        },
+        {
+          "name": "POST /products",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "name",
+                  "value": "Sample Product",
+                  "type": "text"
+                },
+                {
+                  "key": "shortDescription",
+                  "value": "A great product",
+                  "type": "text"
+                },
+                {
+                  "key": "description",
+                  "value": "Full product description",
+                  "type": "text"
+                },
+                {
+                  "key": "price",
+                  "value": "99.99",
+                  "type": "text"
+                },
+                {
+                  "key": "stock",
+                  "value": "10",
+                  "type": "text"
+                },
+                {
+                  "key": "category",
+                  "value": "electronics",
+                  "type": "text"
+                },
+                {
+                  "key": "images",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/products",
+              "host": ["{{baseUrl}}"],
+              "path": ["products"]
+            },
+            "description": "Create product with image uploads (Admin only)"
+          }
+        },
+        {
+          "name": "PUT /products/update/:id",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "name",
+                  "value": "Updated Product Name",
+                  "type": "text"
+                },
+                {
+                  "key": "price",
+                  "value": "89.99",
+                  "type": "text"
+                },
+                {
+                  "key": "images",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/products/update/{{productId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["products", "update", "{{productId}}"],
+              "variable": [
+                {
+                  "key": "productId",
+                  "value": "",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Update product with image management (Admin only)"
+          }
+        },
+        {
+          "name": "DELETE /products/:id",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products/{{productId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["products", "{{productId}}"],
+              "variable": [
+                {
+                  "key": "productId",
+                  "value": "",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Delete product and all images (Admin only)"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cart",
+      "item": [
+        {
+          "name": "GET /carts",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/carts",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "carts"]
+            },
+            "description": "Get user cart (creates if not exists)"
+          }
+        },
+        {
+          "name": "POST /carts/items",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productId\": \"64f1a2b3c4d5e6f7g8h9i0j1\",\n  \"quantity\": 2\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/carts/items",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "carts", "items"]
+            },
+            "description": "Add item to cart (deducts stock)"
+          }
+        },
+        {
+          "name": "PATCH /carts/items",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productId\": \"64f1a2b3c4d5e6f7g8h9i0j1\",\n  \"quantity\": 3\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/carts/items",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "carts", "items"]
+            },
+            "description": "Update cart item quantity"
+          }
+        },
+        {
+          "name": "DELETE /carts/items/:productId",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/carts/items/{{productId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "carts", "items", "{{productId}}"],
+              "variable": [
+                {
+                  "key": "productId",
+                  "value": "",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Remove item from cart (restores stock)"
+          }
+        },
+        {
+          "name": "POST /carts/coupon",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"SAVE10\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/carts/coupon",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "carts", "coupon"]
+            },
+            "description": "Apply discount coupon to cart"
+          }
+        },
+        {
+          "name": "DELETE /carts/coupon",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/carts/coupon",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "carts", "coupon"]
+            },
+            "description": "Remove applied coupon"
+          }
+        },
+        {
+          "name": "DELETE /carts/clear",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/carts/clear",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "carts", "clear"]
+            },
+            "description": "Clear cart and restore stock"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Wishlist",
+      "item": [
+        {
+          "name": "GET /wishlists/my",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/wishlists/my",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "wishlists", "my"]
+            },
+            "description": "Get user wishlist with product details"
+          }
+        },
+        {
+          "name": "POST /wishlists/add/:productId",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/wishlists/add/{{productId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "wishlists", "add", "{{productId}}"],
+              "variable": [
+                {
+                  "key": "productId",
+                  "value": "",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Add product to wishlist"
+          }
+        },
+        {
+          "name": "DELETE /wishlists/remove/:productId",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/wishlists/remove/{{productId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "wishlists", "remove", "{{productId}}"],
+              "variable": [
+                {
+                  "key": "productId",
+                  "value": "",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Remove product from wishlist"
+          }
+        },
+        {
+          "name": "DELETE /wishlists/clear",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/wishlists/clear",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "wishlists", "clear"]
+            },
+            "description": "Clear entire wishlist"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Orders",
+      "item": [
+        {
+          "name": "POST /orders",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"shippingAddress\": {\n    \"fullName\": \"John Doe\",\n    \"phone\": \"+201234567890\",\n    \"country\": \"Egypt\",\n    \"city\": \"Cairo\",\n    \"address\": \"123 Main Street\",\n    \"postalCode\": \"12345\"\n  },\n  \"paymentMethod\": \"cash\",\n  \"customerNote\": \"Please call before delivery\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/orders",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "orders"]
+            },
+            "description": "Create order from cart (Mongoose Transaction)"
+          }
+        },
+        {
+          "name": "GET /orders/my",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/my?page=1&limit=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "orders", "my"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            },
+            "description": "Get user orders with pagination"
+          }
+        },
+        {
+          "name": "GET /orders/my/:id",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/my/{{orderId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "orders", "my", "{{orderId}}"],
+              "variable": [
+                {
+                  "key": "orderId",
+                  "value": "",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Get single order details (owner only)"
+          }
+        },
+        {
+          "name": "PATCH /orders/my/:id/cancel",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/my/{{orderId}}/cancel",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "orders", "my", "{{orderId}}", "cancel"],
+              "variable": [
+                {
+                  "key": "orderId",
+                  "value": "",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Cancel order (restores stock if pending/confirmed)"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Payments",
+      "item": [
+        {
+          "name": "POST /payments/create-intent",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"orderId\": \"64f1a2b3c4d5e6f7g8h9i0j1\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/payments/create-intent",
+              "host": ["{{baseUrl}}"],
+              "path": ["payments", "create-intent"]
+            },
+            "description": "Create Stripe PaymentIntent (Stripe orders only)"
+          }
+        },
+        {
+          "name": "POST /payments/webhook",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "stripe-signature",
+                "value": "test_signature_header"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": \"evt_test_webhook\",\n  \"type\": \"payment_intent.succeeded\",\n  \"data\": {\n    \"object\": {\n      \"id\": \"pi_test_123\",\n      \"metadata\": {\n        \"orderId\": \"64f1a2b3c4d5e6f7g8h9i0j1\"\n      }\n    }\n  }\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/payments/webhook",
+              "host": ["{{baseUrl}}"],
+              "path": ["payments", "webhook"]
+            },
+            "description": "Stripe webhook endpoint (no auth, raw body)"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin",
+      "item": [
+        {
+          "name": "GET /admin/orders",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/orders?status=pending&page=1&limit=10&sort=-createdAt",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin", "orders"],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "pending"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                },
+                {
+                  "key": "sort",
+                  "value": "-createdAt"
+                }
+              ]
+            },
+            "description": "List admin orders with filters and pagination"
+          }
+        },
+        {
+          "name": "GET /admin/orders/:id",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/orders/{{orderId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin", "orders", "{{orderId}}"],
+              "variable": [
+                {
+                  "key": "orderId",
+                  "value": "",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Get full order details with user populated"
+          }
+        },
+        {
+          "name": "PATCH /admin/orders/:id/status",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"confirmed\",\n  \"adminNote\": \"Order confirmed and processing\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/admin/orders/{{orderId}}/status",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin", "orders", "{{orderId}}", "status"],
+              "variable": [
+                {
+                  "key": "orderId",
+                  "value": "",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Update order status with side effects"
+          }
+        },
+        {
+          "name": "GET /admin/carts",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/carts?page=1&limit=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin", "carts"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            },
+            "description": "List carts with items (Admin only)"
+          }
+        },
+        {
+          "name": "GET /admin/wishlists",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/wishlists?page=1&limit=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin", "wishlists"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            },
+            "description": "List user wishlists (Admin only)"
+          }
+        },
+        {
+          "name": "GET /admin/wishlists/stats",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/wishlists/stats",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin", "wishlists", "stats"]
+            },
+            "description": "Top 10 most wishlisted products"
+          }
+        },
+        {
+          "name": "GET /admin/dashboard",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/dashboard",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin", "dashboard"]
+            },
+            "description": "Admin dashboard statistics"
+          }
+        }
+      ]
     }
   ]
 }
