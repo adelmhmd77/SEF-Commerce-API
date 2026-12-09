@@ -13,6 +13,7 @@ const connectDB = require('./DB/connection');
 const { errorHandler, notFound } = require('./middleware/errorHandler');
 
 const app = express();
+const publicDirectory = path.join(__dirname, 'public');
 
 
 app.use(cors());
@@ -26,8 +27,8 @@ app.use(
 // Parse JSON requests after the Stripe webhook raw-body middleware.
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
-app.use(express.static('/run/media/adelmohammed/Programming/SEF-Commerce-API/public'));
-app.use('/public', express.static('/run/media/adelmohammed/Programming/SEF-Commerce-API/public'));
+app.use(express.static(publicDirectory));
+app.use('/public', express.static(publicDirectory));
 
 app.use(require('./middleware/blockOwnerRole'));
 
@@ -43,17 +44,17 @@ app.get('/theme.css', (req, res) => {
 
 // Team page
 app.get('/team', (req, res) => {
-  res.sendFile('/run/media/adelmohammed/Programming/SEF-Commerce-API/team.html');
+  res.sendFile(path.join(__dirname, 'team.html'));
 });
 
 // Test page
 app.get('/test', (req, res) => {
-  res.sendFile('/run/media/adelmohammed/Programming/SEF-Commerce-API/test.html');
+  res.sendFile(path.join(__dirname, 'test.html'));
 });
 
 // Progress page
 app.get('/progress', (req, res) => {
-  res.sendFile('/run/media/adelmohammed/Programming/SEF-Commerce-API/progress.html');
+  res.sendFile(path.join(__dirname, 'progress.html'));
 });
 
 if (process.env.NODE_ENV === 'development') {
