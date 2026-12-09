@@ -35,8 +35,8 @@ app.use(require('./middleware/blockOwnerRole'));
 app.use('/users', require('./routes/user.routes'));
 app.use('/auth', require('./routes/auth.routes'));
 app.use('/api/auth', require('./routes/auth.routes'));
-app.use('/products' , require("./routes/product.routes"));
-app.use('/admin' , require("./routes/admin.routes"));
+app.use('/products', require("./routes/product.routes"));
+app.use('/admin', require("./routes/admin.routes"));
 
 app.get('/theme.css', (req, res) => {
   res.sendFile(path.join(__dirname, 'theme.css'));
@@ -138,7 +138,9 @@ app.get('/', (req, res) => {
 });
 
 app.use('/api/auth', require('./routes/auth.routes'));
+app.use('/carts', require('./routes/cart.routes'));
 app.use('/api/carts', require('./routes/cart.routes'));
+app.use('/wishlists', require('./routes/wishlist.routes'));
 app.use('/api/wishlists', require('./routes/wishlist.routes'));
 app.use('/orders', require('./routes/order.routes'));
 app.use('/api/orders', require('./routes/order.routes'));
@@ -148,7 +150,7 @@ app.use('/api/', require('./routes/auth.routes'));
 
 app.use(notFound);      // 404 handler
 app.use(errorHandler);  // must be last
-  
+
 const PORT = process.env.PORT || 5000;
 
 const start = async () => {

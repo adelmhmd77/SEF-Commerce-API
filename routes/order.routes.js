@@ -7,13 +7,22 @@ const {
   cancelMyOrder,
 } = require('../controllers/order.controller');
 const { adminOnly } = require('../middleware/role.middleware');
-const { getAdminOrders, getAdminCarts } = require('../controllers/admin.controller');
+const {
+  getAdminOrders,
+  getAdminOrderById,
+  updateOrderStatus,
+  getAdminCarts,
+} = require('../controllers/admin.controller');
+const { getAdminDashboard } = require('../controllers/dashboard.controller');
 
 const router = express.Router();
 
 router.post('/', protect, createOrder);
 router.get('/admin', protect, adminOnly, getAdminOrders);
+router.get('/admin/dashboard', protect, adminOnly, getAdminDashboard);
 router.get('/admin/carts', protect, adminOnly, getAdminCarts);
+router.get('/admin/:id', protect, adminOnly, getAdminOrderById);
+router.patch('/admin/:id/status', protect, adminOnly, updateOrderStatus);
 
 // ==================== Task 5B (keep above any /:id route) ====================
 router.get('/my', protect, getMyOrders);
