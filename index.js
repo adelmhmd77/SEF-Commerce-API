@@ -88,24 +88,31 @@ app.use('/api/auth', authRoutes);
 
 // Users
 app.use('/users', require('./routes/user.routes'));
+app.use('/api/users', require('./routes/user.routes'));
 
 // Products
 app.use('/products', require('./routes/product.routes'));
+app.use('/api/products', require('./routes/product.routes'));
 
 // Admin
 app.use('/admin', require('./routes/admin.routes'));
+app.use('/api/admin', require('./routes/admin.routes'));
 
 // Carts
 app.use('/carts', require('./routes/cart.routes'));
+app.use('/api/carts', require('./routes/cart.routes'));
 
 // Wishlists
 app.use('/wishlists', require('./routes/wishlist.routes'));
+app.use('/api/wishlists', require('./routes/wishlist.routes'));
 
 // Orders
 app.use('/orders', require('./routes/order.routes'));
+app.use('/api/orders', require('./routes/order.routes'));
 
 // Payments
 app.use('/payments', require('./routes/payment.routes'));
+app.use('/api/payments', require('./routes/payment.routes'));
 
 //admin routes
 app.use('/admin', require('./routes/admin.routes'));
