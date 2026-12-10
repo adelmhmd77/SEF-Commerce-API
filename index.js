@@ -236,4 +236,14 @@ app.use(errorHandler);
 // 8. VERCEL EXPORT
 // ======================================================
 
+// Start a local server when running npm start.
+// Vercel imports the app without starting another listener.
+if (require.main === module) {
+  const PORT = process.env.PORT || 5000;
+
+  app.listen(PORT, () => {
+    console.log(`SEF Commerce API running on port ${PORT}`);
+  });
+}
+
 module.exports = app;
