@@ -11,13 +11,9 @@ const transporter = nodemailer.createTransport({
   },
 });
 
-const sendEmail = async ({ to, subject, html }) => {
-  return transporter.sendMail({
-    from: `"SEF Commerce" <${process.env.EMAIL_USER}>`,
-    to,
-    subject,
-    html,
-  });
+const sender = {
+  email: process.env.EMAIL_USER || 'noreply@sefcommerce.com',
+  name: 'SEF Commerce',
 };
 
-module.exports = sendEmail;
+module.exports = { transporter, sender };
