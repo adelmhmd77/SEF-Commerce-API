@@ -8,9 +8,10 @@ const connectDB = async () => {
       connectTimeoutMS: 30000,
     });
     console.log(`MongoDB connected: ${conn.connection.host}`);
+    return conn; // مهم جداً ترجع الاتصال
   } catch (error) {
     console.error(`MongoDB connection error: ${error.message}`);
-    process.exit(1);
+    throw error; // ارمي الخطأ عشان يظهر في الـ Logs
   }
 };
 
