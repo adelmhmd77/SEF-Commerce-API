@@ -1,7 +1,6 @@
 
-const mongoose = require('mongoose');
+const mongoose = require("mongoose");
 
-// Reuse the connection across serverless function invocations.
 let cached = global.mongoose;
 
 if (!cached) {
@@ -12,35 +11,34 @@ if (!cached) {
 }
 
 const connectDB = async () => {
-  const mongoUri = process.env.MONGO_URI;
-
-  if (!mongoUri) {
-    throw new Error('MONGO_URI is not defined in environment variables');
+  if (!process.env.MONGO_URI) {
+    throw new Error("MONGO_URI is missing");
   }
 
-  // Return an existing connection.
   if (cached.conn && mongoose.connection.readyState === 1) {
     return cached.conn;
   }
 
-  // Reuse an in-progress connection attempt.
   if (!cached.promise) {
     cached.promise = mongoose
-      .connect(mongoUri, {
+      .connect(process.env.MONGO_URI, {
         serverSelectionTimeoutMS: 10000,
         socketTimeoutMS: 45000,
         connectTimeoutMS: 10000,
       })
-      .then((mongooseInstance) => {
+      .then((instance) => {
         console.log(
-          `MongoDB connected: ${mongooseInstance.connection.host}`
+          `MongoDB connected: ${instance.connection.host}`
         );
 
-        return mongooseInstance;
+        return instance;
       })
       .catch((error) => {
-        // Allow a future request to retry the connection.
         cached.promise = null;
+        cached.conn = null;
+
+        console.error("MongoDB connection error:", error.message);
+
         throw error;
       });
   }

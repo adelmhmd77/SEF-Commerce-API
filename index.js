@@ -9,7 +9,7 @@ const path = require('node:path');
 const cors = require('cors');
 const cookieParser = require('cookie-parser');
 const morgan = require('morgan');
-
+const mongoose = require("mongoose");
 const connectDB = require('./DB/connection');
 const { errorHandler, notFound } = require('./middleware/errorHandler');
 
@@ -59,6 +59,16 @@ app.use(async (req, res, next) => {
       message: 'Database connection failed'
     });
   }
+});
+
+
+app.get("/health/db", async (req, res) => {
+  res.json({
+    success: true,
+    database: mongoose.connection.readyState === 1
+      ? "connected"
+      : "disconnected",
+  });
 });
 
 // ======================================================

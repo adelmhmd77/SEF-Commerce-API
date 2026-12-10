@@ -1,4 +1,4 @@
-const { transporter, sender } = require('../config/nodemailer');
+const { transporter, sender } = require('../config/email');
 
 const {
   orderConfirmationEmail,
