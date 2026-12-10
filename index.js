@@ -99,13 +99,16 @@ app.use('/admin', require('./routes/admin.routes'));
 app.use('/carts', require('./routes/cart.routes'));
 
 // Wishlists
-app.use('/api/wishlists', require('./routes/wishlist.routes'));
+app.use('/wishlists', require('./routes/wishlist.routes'));
 
 // Orders
-app.use('/api/orders', require('./routes/order.routes'));
+app.use('/orders', require('./routes/order.routes'));
 
 // Payments
 app.use('/payments', require('./routes/payment.routes'));
+
+//admin routes
+app.use('/admin', require('./routes/admin.routes'));
 
 // ======================================================
 // 5. STATIC HTML PAGES
