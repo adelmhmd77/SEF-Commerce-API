@@ -154,17 +154,17 @@ app.use('/api/', require('./routes/auth.routes'));
 app.use(notFound);      // 404 handler
 app.use(errorHandler);  // must be last
 
-const PORT = process.env.PORT || 5000;
+// const PORT = process.env.PORT || 5000;
 
-const start = async () => {
-  await connectDB();
+// const start = async () => {
+//   await connectDB();
 
-  app.listen(PORT, () => {
-    console.log(`Server running on port ${PORT}`);
-  });
-};
+//   app.listen(PORT, () => {
+//     console.log(`Server running on port ${PORT}`);
+//   });
+// };
 
-start();
+// start();
 
 
 module.exports = app; // useful for Vercel / testing 
